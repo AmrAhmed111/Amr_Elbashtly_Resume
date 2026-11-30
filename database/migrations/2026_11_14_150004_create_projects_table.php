@@ -22,7 +22,7 @@ return new class extends Migration
             $table->string('github')->nullable();
             $table->string('codepen')->nullable();
             $table->string('live_demo')->nullable();
-            
+
             $table->timestamps();
         });
     }

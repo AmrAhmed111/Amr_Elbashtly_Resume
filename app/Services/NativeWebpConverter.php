@@ -14,7 +14,7 @@ class NativeWebpConverter
         int $maxWidth = 1600,
         int $quality = 82
     ): string {
-        if (!function_exists('imagewebp')) {
+        if (! function_exists('imagewebp')) {
             throw new \RuntimeException('PHP GD WebP support is not enabled on this server.');
         }
 
@@ -29,7 +29,7 @@ class NativeWebpConverter
             default => throw new \InvalidArgumentException('Unsupported image type.'),
         };
 
-        if (!$srcImage) {
+        if (! $srcImage) {
             throw new \RuntimeException('Failed to read uploaded image.');
         }
 
@@ -75,11 +75,11 @@ class NativeWebpConverter
             throw new \RuntimeException('Failed to encode image to WEBP.');
         }
 
-        $filename = Str::uuid() . '.webp';
-        $relativePath = trim($directory, '/') . '/' . $filename;
+        $filename = Str::uuid().'.webp';
+        $relativePath = trim($directory, '/').'/'.$filename;
 
         Storage::disk('public')->put($relativePath, $webpBinary);
 
-        return '/storage/' . $relativePath;
+        return '/storage/'.$relativePath;
     }
 }

@@ -69,7 +69,7 @@ class UpdateProjectRequest extends FormRequest
             $cleaned['description'] = trim($this->description);
         }
 
-        if (!empty($cleaned)) {
+        if (! empty($cleaned)) {
             $this->merge($cleaned);
         }
     }
@@ -86,13 +86,15 @@ class UpdateProjectRequest extends FormRequest
                     return;
                 }
 
-                if (!is_string($value)) {
+                if (! is_string($value)) {
                     $fail("The {$label} must be a valid URL.");
+
                     return;
                 }
 
                 if (preg_match('/[\s<>"\'`\\\\]/', $value)) {
                     $fail("The {$label} contains invalid or unsafe characters.");
+
                     return;
                 }
 
@@ -100,12 +102,13 @@ class UpdateProjectRequest extends FormRequest
                 $scheme = strtolower((string) ($parts['scheme'] ?? ''));
                 $host = strtolower((string) ($parts['host'] ?? ''));
 
-                if (!in_array($scheme, ['http', 'https'], true) || $host === '') {
+                if (! in_array($scheme, ['http', 'https'], true) || $host === '') {
                     $fail("Please enter a valid {$label} starting with http:// or https://.");
+
                     return;
                 }
 
-                if (!preg_match('/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i', $host)) {
+                if (! preg_match('/^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/i', $host)) {
                     $fail("Please enter a valid {$label} domain (e.g. https://example.com).");
                 }
             },
@@ -156,7 +159,7 @@ class UpdateProjectRequest extends FormRequest
             if ($projectId) {
                 $removedIds = array_map('intval', (array) $this->input('remove_image_ids', []));
                 $existingCount = ProjectImage::where('project_id', $projectId)
-                    ->when(!empty($removedIds), fn ($q) => $q->whereNotIn('id', $removedIds))
+                    ->when(! empty($removedIds), fn ($q) => $q->whereNotIn('id', $removedIds))
                     ->count();
             }
 

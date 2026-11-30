@@ -8,6 +8,7 @@ use App\Models\ProjectImage;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -28,16 +29,16 @@ class DatabaseSeeder extends Seeder
         $categories = ['Frontend', 'Backend', 'Fullstack', 'Tutorial'];
         foreach ($categories as $catName) {
             Category::firstOrCreate(
-                ['slug' => \Illuminate\Support\Str::slug($catName)],
+                ['slug' => Str::slug($catName)],
                 [
                     'name' => $catName,
-                    'icon' => match($catName) {
+                    'icon' => match ($catName) {
                         'Frontend' => 'fas fa-laptop-code',
                         'Backend' => 'fas fa-server',
                         'Fullstack' => 'fas fa-cubes',
                         'Tutorial' => 'fas fa-graduation-cap',
                         default => 'fas fa-folder',
-                    }
+                    },
                 ]
             );
         }

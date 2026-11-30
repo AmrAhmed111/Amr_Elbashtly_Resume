@@ -35,8 +35,8 @@ class ManageProjectController extends Controller
             ])
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($sub) use ($search) {
-                    $sub->where('title', 'like', '%' . $search . '%')
-                        ->orWhere('description', 'like', '%' . $search . '%');
+                    $sub->where('title', 'like', '%'.$search.'%')
+                        ->orWhere('description', 'like', '%'.$search.'%');
                 });
             })
             ->when($categoryId !== null && $categoryId !== '', function ($query) use ($categoryId) {
@@ -75,7 +75,7 @@ class ManageProjectController extends Controller
         $uploadedFiles = $request->file('images', []);
         $thumbIndex = (int) ($validated['thumbnail_index'] ?? 0);
 
-        if (!array_key_exists($thumbIndex, $uploadedFiles)) {
+        if (! array_key_exists($thumbIndex, $uploadedFiles)) {
             $thumbIndex = 0;
         }
 
@@ -117,7 +117,7 @@ class ManageProjectController extends Controller
                 }
             });
         } catch (\Throwable $e) {
-            if (!empty($storedRelativePaths)) {
+            if (! empty($storedRelativePaths)) {
                 Storage::disk('public')->delete($storedRelativePaths);
             }
 
@@ -169,7 +169,7 @@ class ManageProjectController extends Controller
 
                     foreach ($imagesToRemove as $img) {
                         $clean = ltrim(str_replace(['\\', '/storage/'], ['/', ''], trim((string) $img->image_path)), '/');
-                        if ($clean !== '' && !str_contains($clean, '..') && !Str::startsWith($clean, ['http://', 'https://'])) {
+                        if ($clean !== '' && ! str_contains($clean, '..') && ! Str::startsWith($clean, ['http://', 'https://'])) {
                             $pathsToDeleteAfterCommit[] = $clean;
                         }
                     }
@@ -215,14 +215,14 @@ class ManageProjectController extends Controller
                 }
             });
         } catch (\Throwable $e) {
-            if (!empty($storedRelativePaths)) {
+            if (! empty($storedRelativePaths)) {
                 Storage::disk('public')->delete($storedRelativePaths);
             }
 
             throw $e;
         }
 
-        if (!empty($pathsToDeleteAfterCommit)) {
+        if (! empty($pathsToDeleteAfterCommit)) {
             Storage::disk('public')->delete(array_values(array_unique($pathsToDeleteAfterCommit)));
         }
 
@@ -265,7 +265,7 @@ class ManageProjectController extends Controller
 
         $project->delete();
 
-        if (!empty($pathsToDelete)) {
+        if (! empty($pathsToDelete)) {
             Storage::disk('public')->delete($pathsToDelete);
         }
 
@@ -289,6 +289,7 @@ class ManageProjectController extends Controller
 
         if ($projects->isEmpty()) {
             flash()->warning('No matching projects found to delete.');
+
             return redirect()->back();
         }
 
@@ -297,7 +298,7 @@ class ManageProjectController extends Controller
 
         Project::whereIn('id', $projects->pluck('id'))->delete();
 
-        if (!empty($pathsToDelete)) {
+        if (! empty($pathsToDelete)) {
             Storage::disk('public')->delete($pathsToDelete);
         }
 

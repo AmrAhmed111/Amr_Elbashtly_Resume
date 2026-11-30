@@ -2,8 +2,9 @@
 
 namespace Database\Factories;
 
-use App\Models\Project;
+use App\Models\Category;
 use App\Models\Model;
+use App\Models\Project;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -21,7 +22,7 @@ class ProjectFactory extends Factory
     public function definition(): array
     {
         return [
-            'category_id' => \App\Models\Category::inRandomOrder()->first()?->id ?? \App\Models\Category::factory(),
+            'category_id' => Category::inRandomOrder()->first()?->id ?? Category::factory(),
             'title' => $this->faker->sentence(3),
             'description' => $this->faker->paragraph(4),
             'skills' => [

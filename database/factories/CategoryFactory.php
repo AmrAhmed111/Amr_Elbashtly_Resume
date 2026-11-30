@@ -22,7 +22,7 @@ class CategoryFactory extends Factory
         return [
             'name' => $name,
             'slug' => Str::slug($name),
-            'icon' => match($name) {
+            'icon' => match ($name) {
                 'Frontend' => 'fas fa-laptop-code',
                 'Backend' => 'fas fa-server',
                 'Fullstack' => 'fas fa-cubes',

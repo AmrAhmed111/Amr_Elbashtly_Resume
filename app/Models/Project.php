@@ -19,7 +19,7 @@ class Project extends Model
         'skills',
         'github',
         'codepen',
-        'live_demo'
+        'live_demo',
     ];
 
     protected static function newFactory()

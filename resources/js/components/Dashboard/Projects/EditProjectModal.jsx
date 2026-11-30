@@ -315,7 +315,7 @@ export default function EditProjectModal({
         e.preventDefault();
         e.stopPropagation();
         setIsDragging(false);
-        appendFiles(e.dataTransfer?.files);
+        void appendFiles(e.dataTransfer?.files);
     };
 
     const handleRemoveNewImage = (indexToRemove) => {
@@ -794,7 +794,7 @@ export default function EditProjectModal({
                                 multiple
                                 accept="image/jpeg,image/png,image/webp,image/gif"
                                 onChange={(e) => {
-                                    appendFiles(e.target.files);
+                                    void appendFiles(e.target.files);
                                     e.target.value = '';
                                 }}
                                 className="hidden"

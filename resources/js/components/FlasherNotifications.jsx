@@ -57,11 +57,11 @@ export default function FlasherNotifications() {
             );
 
             if (!isCancelled) {
-                flasher.render(messages);
+                void flasher.render(messages);
             }
         };
 
-        renderWithAssets();
+        void renderWithAssets();
 
         return () => {
             isCancelled = true;

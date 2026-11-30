@@ -42,7 +42,7 @@ class StoreContactRequest extends FormRequest
 
     protected function passedValidation(): void
     {
-        $key = 'contact-form:' . $this->ip();
+        $key = 'contact-form:'.$this->ip();
         $maxAttempts = 5;
 
         if (RateLimiter::tooManyAttempts($key, $maxAttempts)) {

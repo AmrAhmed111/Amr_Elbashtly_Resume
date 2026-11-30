@@ -97,7 +97,7 @@ class LoginRequest extends FormRequest
     public function throttleKey(): string
     {
         return Str::transliterate(
-            Str::lower($this->string('email')->value()) . '|' . $this->ip()
+            Str::lower($this->string('email')->value()).'|'.$this->ip()
         );
     }
 }

@@ -309,7 +309,7 @@ export default function AddProjectModal({ isOpen, onClose, categories }) {
         e.preventDefault();
         e.stopPropagation();
         setIsDragging(false);
-        appendFiles(e.dataTransfer?.files);
+        void appendFiles(e.dataTransfer?.files);
     };
 
     const handleRemoveImage = (indexToRemove) => {
@@ -610,7 +610,7 @@ export default function AddProjectModal({ isOpen, onClose, categories }) {
                                 multiple
                                 accept="image/jpeg,image/png,image/webp,image/gif"
                                 onChange={(e) => {
-                                    appendFiles(e.target.files);
+                                    void appendFiles(e.target.files);
                                     e.target.value = '';
                                 }}
                                 className="hidden"

@@ -106,7 +106,7 @@ function resolveImageUrl(path) {
     return `/storage/${normalized}`;
 }
 
-export default function ProjectsSection({ projects, categories }) {
+export default function ProjectsSection({ projects }) {
     const [selectedProject, setSelectedProject] = useState(null);
     const [skillsModalProject, setSkillsModalProject] = useState(null);
     const [failedCards, setFailedCards] = useState({});

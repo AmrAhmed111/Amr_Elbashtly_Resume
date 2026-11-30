@@ -19,21 +19,26 @@ Route::get('/projects/{project}/gallery/{image}', function (Project $project, Pr
     abort_unless($image->project_id === $project->id, 404);
 
     $resolveUrl = function (?string $path): ?string {
-        if (!$path) return null;
+        if (! $path) {
+            return null;
+        }
         $trimmed = trim($path);
-        if ($trimmed === '') return null;
+        if ($trimmed === '') {
+            return null;
+        }
         if (str_starts_with($trimmed, 'https://') || str_starts_with($trimmed, 'http://')) {
             return $trimmed;
         }
         $normalized = ltrim($trimmed, '/');
         if (str_starts_with($normalized, 'storage/')) {
-            return '/' . $normalized;
+            return '/'.$normalized;
         }
-        return '/storage/' . $normalized;
+
+        return '/storage/'.$normalized;
     };
 
     $imageUrl = $resolveUrl($image->image_path);
-    abort_if(!$imageUrl, 404);
+    abort_if(! $imageUrl, 404);
 
     $primaryImage = $project->images->firstWhere('is_primary', true) ?? $project->images->first();
     $faviconUrl = $resolveUrl($project->favicon ?? $primaryImage?->image_path ?? $image->image_path);
