@@ -1,40 +1,141 @@
-# Portfolio & Project Management Platform
+# 🚀 Portfolio & Project Management Platform
 
-A full-stack portfolio and project management web application built with **Laravel**, **Inertia.js**, **TypeScript**, and **Tailwind CSS**, featuring a public showcase gallery, an interactive image previewer with zoom and pan support, a contact inquiry flow, and an authenticated dashboard for managing projects, categories, and media.
+[![Laravel](https://img.shields.io/badge/Laravel-Full--Stack-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)](https://laravel.com)
+[![Inertia.js](https://img.shields.io/badge/Inertia.js-SPA%20Bridge-9553E9?style=for-the-badge)](https://inertiajs.com)
+[![TypeScript](https://img.shields.io/badge/TypeScript-Strict%20Types-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-UI%20Styling-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![PHPStan](https://img.shields.io/badge/PHPStan-Static%20Analysis-4F5D95?style=for-the-badge)](https://phpstan.org)
+[![License: MIT](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge)](./LICENSE)
 
-## Key Features
+A production-minded full-stack portfolio and project management web application engineered with **Laravel**, **Inertia.js**, **TypeScript**, and **Tailwind CSS**. The platform pairs a public-facing portfolio and interactive media showcase with a protected management workspace for maintaining projects, categories, and visual assets cleanly and reliably.
 
-- **Public Portfolio Showcase**: Browse featured work and filter projects by category (`Frontend`, `Backend`, `Fullstack`, `Tutorial`).
-- **Interactive Gallery & Image Previewer**: Inspect project screenshots in a dedicated preview route with zoom in/out/reset controls, mouse drag panning, pinch-to-zoom support, and direct image download.
-- **Project Management Dashboard**: Protected routes (`/admin`, `/manage_projects`) for creating, updating, deleting, and bulk-deleting projects, managing skill tags and color badges, assigning primary thumbnails, and removing obsolete images safely after database commits.
-- **Automated WebP Image Conversion**: Converts uploaded images (`JPG`, `JPEG`, `PNG`, `WEBP`, `GIF`) to resized `WEBP` assets stored on the `public` disk via `NativeWebpConverter`.
-- **Contact Form Handling**: Validates and stores incoming contact submissions through `ContactController`.
-- **Strict Static Analysis & Code Quality**: Enforces formatting, linting, TypeScript type checking, PHPStan static analysis, and automated tests through `composer ci:check`.
+---
 
-## Tech Stack
+## ✨ Key Features & Capabilities
 
-- **Backend**: PHP, Laravel, Eloquent ORM, Form Requests, Laravel Pint, PHPStan
-- **Frontend**: Inertia.js, TypeScript, Tailwind CSS
-- **Database & Storage**: Relational database with Eloquent migrations, factories, seeders, and Laravel `public` storage disk
-- **Tooling & QA**: Composer, npm, `vp check`, `tsc --noEmit`, PHPUnit / Pest (`php artisan test`)
+### 🌐 Public Portfolio & Showcase Experience
+- **Dynamic Project Discovery**: Visitors can explore featured projects and filter the portfolio across categories (`Frontend`, `Backend`, `Fullstack`, `Tutorial`) with smooth, modern UI transitions.
+- **Interactive Image Previewer**: Each gallery item opens in a dedicated preview experience equipped with zoom-in, zoom-out, and reset controls, smooth mouse-drag panning, touch pinch-to-zoom support, and one-click image downloading.
+- **Contact & Inquiry Workflow**: Includes structured validation and database persistence so visitors can reach out reliably while keeping incoming submissions organized.
 
-## Project Structure
+### 🛠️ Project & Media Management Workspace
+- **Full CRUD & Bulk Operations**: Authenticated administrators can create, update, delete, and bulk-delete projects through dedicated controller actions and strict Form Request validation/sanitization.
+- **Rich Project Metadata**: Supports organizing projects by category, attaching skill/technology tags with customizable visual badges, and selecting a primary cover image for each project.
+- **Transactional Media Lifecycle**: File deletions are coordinated safely after database commits so orphaned or removed media files are cleaned up without risking inconsistent database state.
+
+### 🖼️ Automated Image Processing (`NativeWebpConverter`)
+- **Standardized WebP Pipeline**: Uploaded images (`JPG`, `JPEG`, `PNG`, `WEBP`, `GIF`) are processed and converted into optimized `WEBP` files stored on Laravel's `public` disk, improving load performance and storage consistency across the application.
+
+### 🛡️ Engineering Quality & CI Pipeline
+- **Enforced Code Standards**: Every commit and pull request can be verified end-to-end using `composer ci:check`, combining frontend formatting/linting, TypeScript strict type checking, Laravel Pint style rules, PHPStan static analysis, and automated test suites.
+
+---
+
+## 🧱 Tech Stack
+
+| Layer | Technologies & Tools |
+| :--- | :--- |
+| **Backend** | PHP, Laravel, Eloquent ORM, Form Requests, Database Transactions |
+| **Frontend** | Inertia.js, TypeScript, Tailwind CSS |
+| **Media & Storage** | Custom `NativeWebpConverter`, Laravel Filesystem (`public` disk) |
+| **Database** | Relational Database, Migrations, Seeders, Model Factories |
+| **Code Quality & QA** | Composer, npm, `vp check`, `tsc --noEmit`, Laravel Pint, PHPStan, `php artisan test` |
+
+---
+
+## 📂 Project Architecture
 
 ```text
 ├── app/
 │   ├── Http/
-│   │   ├── Controllers/
-│   │   │   ├── Dashboard/       # Authentication & project CRUD management
-│   │   │   └── Design/          # Home, projects listing, and contact endpoints
-│   │   └── Requests/
-│   │       └── Dashboard/       # Validation & sanitization rules (e.g., UpdateProjectRequest)
-│   ├── Models/                  # Project, ProjectImage, Category, Contact, User
-│   └── Services/                # NativeWebpConverter for WebP image processing
+│   │   ├── Controllers/     # Request orchestration for public showcase, auth, and project management
+│   │   └── Requests/        # Validation and input normalization rules
+│   ├── Models/              # Eloquent models and relationships (Project, ProjectImage, Category, Contact, User)
+│   └── Services/            # Core domain services including NativeWebpConverter
+├── bootstrap/               # Application bootstrapping and configuration setup
+├── config/                  # Laravel and package configuration files
 ├── database/
-│   ├── factories/               # Model factories for testing & seeding
-│   ├── migrations/              # Database schema definitions
-│   └── seeders/                 # Initial categories and sample projects
-├── resources/                   # Frontend pages, components, and styles
-├── routes/
-│   └── web.php                  # Web, gallery preview, auth, and dashboard routes
-└── tests/                       # Feature and unit test suites
+│   ├── factories/           # Test and seeding factories
+│   ├── migrations/          # Schema definitions and updates
+│   └── seeders/             # Initial categories and sample records
+├── public/                  # Public web entry point and compiled/linked assets
+├── resources/               # Frontend application code, UI views, and styling
+├── routes/                  # Application route definitions
+└── tests/                   # Automated feature and unit tests
+```
+
+---
+
+## ⚙️ How to Download & Run Locally
+
+Follow these steps in order to set up and run the project on your local machine.
+
+### Prerequisites
+Make sure you have the following installed before starting:
+- **PHP** & **Composer**
+- **Node.js** & **npm**
+- A supported relational **Database** (such as MySQL, PostgreSQL, or SQLite, matching your `.env` setup)
+
+### Step-by-Step Setup
+
+1. **Download / Clone the Repository**
+   ```bash
+   git clone [https://github.com/AmrAhmed111/Amr_Elbashtly_Resume.git](https://github.com/AmrAhmed111/Amr_Elbashtly_Resume.git)
+   cd REPO_NAME
+   ```
+   *(Alternatively, download the ZIP archive from GitHub, extract it, and open your terminal inside the project folder.)*
+
+2. **Install Backend & Frontend Dependencies**
+   ```bash
+   composer install
+   npm install
+   ```
+
+3. **Create & Configure the Environment File**
+   ```bash
+   cp .env.example .env
+   php artisan key:generate
+   ```
+   Open `.env` and configure your `APP_URL` and database connection settings (`DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`).
+
+4. **Prepare the Database & Storage Symlink**
+   ```bash
+   php artisan migrate --seed
+   php artisan storage:link
+   ```
+   - `php artisan migrate --seed` creates the database tables and populates initial categories and sample data.
+   - `php artisan storage:link` links `storage/app/public` to `public/storage` so uploaded/converted images are publicly accessible.
+
+5. **Run the Application (Backend & Frontend)**
+   Start the Laravel development server in one terminal:
+   ```bash
+   php artisan serve
+   ```
+   And start the frontend asset/development server in a second terminal:
+   ```bash
+   npm run dev
+   ```
+   Once both are running, open the `APP_URL` shown in your terminal (typically `http://127.0.0.1:8000`).
+
+---
+
+## 🧪 Running Quality & CI Checks
+
+Before pushing changes or opening a pull request, run the full verification suite:
+
+```bash
+composer ci:check
+```
+
+This command runs all checks sequentially:
+1. **Frontend Formatting & Lint**: `npm run check` (`vp check`)
+2. **TypeScript Type Check**: `npm run types:check` (`tsc --noEmit`)
+3. **PHP Code Style**: `pint --parallel --test`
+4. **PHP Static Analysis**: `phpstan analyse`
+5. **Automated Tests**: `php artisan test`
+
+---
+
+## 📄 License
+
+This project is licensed under the **MIT License** — see the [LICENSE](./LICENSE) file for full details.
