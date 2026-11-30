@@ -40,26 +40,35 @@ export default function Login({ status }) {
     };
 
     return (
-        <div className="h-screen w-screen bg-slate-50 dark:bg-[#0B0F19] text-slate-900 dark:text-slate-100 flex items-center justify-center p-4 transition-colors duration-300 relative overflow-hidden">
+        <div className="relative flex h-screen w-screen items-center justify-center overflow-hidden bg-slate-50 p-4 text-slate-900 transition-colors duration-300 dark:bg-[#0B0F19] dark:text-slate-100">
             <Head title="Admin Login" />
             <FlasherNotifications />
 
-            <div className="absolute top-0 left-1/4 w-72 h-72 bg-dodger-500/20 rounded-full filter blur-[100px] pointer-events-none animate-pulse-glow z-0"></div>
-            <div className="absolute bottom-0 right-1/4 w-72 h-72 bg-violet-500/15 rounded-full filter blur-[100px] pointer-events-none animate-pulse-glow z-0" style={{ animationDelay: '2s' }}></div>
+            <div className="pointer-events-none absolute top-0 left-1/4 z-0 h-72 w-72 animate-pulse-glow rounded-full bg-dodger-500/20 blur-[100px] filter"></div>
+            <div
+                className="pointer-events-none absolute right-1/4 bottom-0 z-0 h-72 w-72 animate-pulse-glow rounded-full bg-violet-500/15 blur-[100px] filter"
+                style={{ animationDelay: '2s' }}
+            ></div>
 
-            <div className="relative p-[2px] rounded-3xl overflow-hidden max-w-md w-full z-10 shadow-2xl" style={{ animation: 'fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards' }}>
-                <div className="absolute inset-[-50%] bg-[conic-gradient(from_0deg_at_50%_50%,#1E90FF_0deg,#8A2BE2_120deg,transparent_240deg,#1E90FF_360deg)] animate-snake"></div>
+            <div
+                className="relative z-10 w-full max-w-md overflow-hidden rounded-3xl p-[2px] shadow-2xl"
+                style={{
+                    animation:
+                        'fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                }}
+            >
+                <div className="animate-snake absolute inset-[-50%] bg-[conic-gradient(from_0deg_at_50%_50%,#1E90FF_0deg,#8A2BE2_120deg,transparent_240deg,#1E90FF_360deg)]"></div>
 
                 <div
                     ref={cardRef}
                     onMouseMove={handleMouseMove}
                     onMouseEnter={() => setIsHovered(true)}
                     onMouseLeave={() => setIsHovered(false)}
-                    className="relative bg-white/95 dark:bg-[#131B2E]/95 backdrop-blur-xl p-6 sm:p-7 rounded-[22px] overflow-hidden"
+                    className="relative overflow-hidden rounded-[22px] bg-white/95 p-6 backdrop-blur-xl sm:p-7 dark:bg-[#131B2E]/95"
                 >
                     {isHovered && (
                         <div
-                            className="absolute pointer-events-none -inset-px transition-opacity duration-300 rounded-[22px]"
+                            className="pointer-events-none absolute -inset-px rounded-[22px] transition-opacity duration-300"
                             style={{
                                 background: `radial-gradient(350px circle at ${mousePosition.x}px ${mousePosition.y}px, rgba(30, 144, 255, 0.1), transparent 80%)`,
                             }}
@@ -67,28 +76,39 @@ export default function Login({ status }) {
                     )}
 
                     {/* Logo & Header */}
-                    <div className="text-center mb-5 relative z-10">
-                        <div className="w-11 h-11 rounded-xl gradient-bg flex items-center justify-center text-white font-black text-xl shadow-lg shadow-dodger-500/25 mx-auto mb-3 animate-float">
+                    <div className="relative z-10 mb-5 text-center">
+                        <div className="gradient-bg mx-auto mb-3 flex h-11 w-11 animate-float items-center justify-center rounded-xl text-xl font-black text-white shadow-lg shadow-dodger-500/25">
                             A
                         </div>
-                        <h1 className="text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">Welcome Back!</h1>
-                        <p className="text-[11px] text-slate-400 mt-0.5">Sign in to your admin dashboard</p>
+                        <h1 className="text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                            Welcome Back!
+                        </h1>
+                        <p className="mt-0.5 text-[11px] text-slate-400">
+                            Sign in to your admin dashboard
+                        </p>
                     </div>
 
                     {status && (
-                        <div className="mb-4 text-[11px] font-medium text-emerald-600 dark:text-emerald-400 text-center bg-emerald-500/10 p-2.5 rounded-xl border border-emerald-500/20 relative z-10">
+                        <div className="relative z-10 mb-4 rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-2.5 text-center text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
                             {status}
                         </div>
                     )}
 
-                    <form onSubmit={submit} className="space-y-3.5 relative z-10" noValidate>
+                    <form
+                        onSubmit={submit}
+                        className="relative z-10 space-y-3.5"
+                        noValidate
+                    >
                         {/* Email Field */}
                         <div className="space-y-1">
-                            <label htmlFor="email" className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            <label
+                                htmlFor="email"
+                                className="block text-[10px] font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400"
+                            >
                                 Email Address
                             </label>
                             <div className="relative">
-                                <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
                                     <i className="fas fa-envelope text-[11px]"></i>
                                 </span>
                                 <input
@@ -96,11 +116,13 @@ export default function Login({ status }) {
                                     name="email"
                                     type="email"
                                     value={data.email}
-                                    onChange={(e) => setData('email', e.target.value)}
-                                    className={`w-full pl-10 pr-3.5 py-2.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/60 border text-xs text-slate-900 dark:text-white focus:outline-none transition-all ${
+                                    onChange={(e) =>
+                                        setData('email', e.target.value)
+                                    }
+                                    className={`w-full rounded-xl border bg-slate-100/80 py-2.5 pr-3.5 pl-10 text-xs text-slate-900 transition-all focus:outline-none dark:bg-slate-800/60 dark:text-white ${
                                         hasError
                                             ? 'border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/20'
-                                            : 'border-slate-200 dark:border-slate-700/80 focus:border-dodger-500 focus:ring-2 focus:ring-dodger-500/20'
+                                            : 'border-slate-200 focus:border-dodger-500 focus:ring-2 focus:ring-dodger-500/20 dark:border-slate-700/80'
                                     }`}
                                     placeholder="exmaple@exmaple.com"
                                     required
@@ -110,7 +132,7 @@ export default function Login({ status }) {
 
                             {/* Error Message */}
                             {errorMessage && (
-                                <p className="text-xs font-bold text-red-500 pt-1 pl-1">
+                                <p className="pt-1 pl-1 text-xs font-bold text-red-500">
                                     {errorMessage}
                                 </p>
                             )}
@@ -118,11 +140,14 @@ export default function Login({ status }) {
 
                         {/* Password Field */}
                         <div className="space-y-1">
-                            <label htmlFor="password" className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            <label
+                                htmlFor="password"
+                                className="block text-[10px] font-bold tracking-wider text-slate-500 uppercase dark:text-slate-400"
+                            >
                                 Password
                             </label>
                             <div className="relative">
-                                <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                                <span className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
                                     <i className="fas fa-lock text-[11px]"></i>
                                 </span>
                                 <input
@@ -130,11 +155,13 @@ export default function Login({ status }) {
                                     name="password"
                                     type={showPassword ? 'text' : 'password'}
                                     value={data.password}
-                                    onChange={(e) => setData('password', e.target.value)}
-                                    className={`w-full pl-10 pr-10 py-2.5 rounded-xl bg-slate-100/80 dark:bg-slate-800/60 border text-xs text-slate-900 dark:text-white focus:outline-none transition-all ${
+                                    onChange={(e) =>
+                                        setData('password', e.target.value)
+                                    }
+                                    className={`w-full rounded-xl border bg-slate-100/80 py-2.5 pr-10 pl-10 text-xs text-slate-900 transition-all focus:outline-none dark:bg-slate-800/60 dark:text-white ${
                                         hasError
                                             ? 'border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-500/20'
-                                            : 'border-slate-200 dark:border-slate-700/80 focus:border-dodger-500 focus:ring-2 focus:ring-dodger-500/20'
+                                            : 'border-slate-200 focus:border-dodger-500 focus:ring-2 focus:ring-dodger-500/20 dark:border-slate-700/80'
                                     }`}
                                     placeholder="••••••••"
                                     required
@@ -142,41 +169,54 @@ export default function Login({ status }) {
                                 />
                                 <button
                                     type="button"
-                                    onClick={() => setShowPassword((prev) => !prev)}
-                                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                                    aria-pressed={showPassword}
-                                    className={`absolute inset-y-0 right-0 pr-3.5 flex items-center transition-colors cursor-pointer ${
+                                    onClick={() =>
+                                        setShowPassword((prev) => !prev)
+                                    }
+                                    aria-label={
                                         showPassword
-                                            ? 'text-red-500 dark:text-red-400 hover:text-red-600 dark:hover:text-red-300'
+                                            ? 'Hide password'
+                                            : 'Show password'
+                                    }
+                                    aria-pressed={showPassword}
+                                    className={`absolute inset-y-0 right-0 flex cursor-pointer items-center pr-3.5 transition-colors ${
+                                        showPassword
+                                            ? 'text-red-500 hover:text-red-600 dark:text-red-400 dark:hover:text-red-300'
                                             : 'text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'
                                     }`}
                                 >
-                                    <i className={`fas ${showPassword ? 'fa-eye-slash' : 'fa-eye'} text-sm`}></i>
+                                    <i
+                                        className={`fas ${showPassword ? 'fa-eye-slash' : 'fa-eye'} text-sm`}
+                                    ></i>
                                 </button>
                             </div>
                         </div>
 
                         {/* Remember Me & Forgot Password Placeholder Text */}
-                        <div className="flex items-center justify-between text-[11px] pt-0.5">
-                            <label className="flex items-center gap-2 cursor-pointer group select-none">
+                        <div className="flex items-center justify-between pt-0.5 text-[11px]">
+                            <label className="group flex cursor-pointer items-center gap-2 select-none">
                                 <div className="relative flex items-center">
                                     <input
                                         type="checkbox"
                                         name="remember"
                                         checked={data.remember}
-                                        onChange={(e) => setData('remember', e.target.checked)}
+                                        onChange={(e) =>
+                                            setData(
+                                                'remember',
+                                                e.target.checked,
+                                            )
+                                        }
                                         className="peer sr-only"
                                     />
-                                    <div className="w-4 h-4 rounded-md border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 peer-checked:bg-dodger-500 peer-checked:border-dodger-500 transition-all duration-200 flex items-center justify-center group-hover:border-dodger-400">
-                                        <i className="fas fa-check text-[9px] text-white opacity-0 peer-checked:opacity-100 transition-opacity duration-200"></i>
+                                    <div className="flex h-4 w-4 items-center justify-center rounded-md border border-slate-300 bg-slate-100 transition-all duration-200 group-hover:border-dodger-400 peer-checked:border-dodger-500 peer-checked:bg-dodger-500 dark:border-slate-700 dark:bg-slate-800">
+                                        <i className="fas fa-check text-[9px] text-white opacity-0 transition-opacity duration-200 peer-checked:opacity-100"></i>
                                     </div>
                                 </div>
-                                <span className="text-slate-600 dark:text-slate-300 font-medium group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
+                                <span className="font-medium text-slate-600 transition-colors group-hover:text-slate-900 dark:text-slate-300 dark:group-hover:text-white">
                                     Remember me
                                 </span>
                             </label>
 
-                            <span className="text-slate-400 dark:text-slate-500 font-bold select-none cursor-default">
+                            <span className="cursor-default font-bold text-slate-400 select-none dark:text-slate-500">
                                 Forgot password?
                             </span>
                         </div>
@@ -185,7 +225,7 @@ export default function Login({ status }) {
                         <button
                             type="submit"
                             disabled={processing}
-                            className="w-full py-3 px-4 rounded-xl gradient-bg text-white font-extrabold text-xs shadow-lg shadow-dodger-500/30 hover:shadow-dodger-500/50 hover:scale-[1.01] active:scale-[0.99] transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2 mt-1"
+                            className="gradient-bg mt-1 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-extrabold text-white shadow-lg shadow-dodger-500/30 transition-all hover:scale-[1.01] hover:shadow-dodger-500/50 active:scale-[0.99] disabled:opacity-50"
                         >
                             {processing ? (
                                 <>
@@ -202,10 +242,10 @@ export default function Login({ status }) {
                     </form>
 
                     {/* Back to Portfolio Link */}
-                    <div className="mt-5 text-center relative z-10 pt-3 border-t border-slate-100 dark:border-slate-800/80">
+                    <div className="relative z-10 mt-5 border-t border-slate-100 pt-3 text-center dark:border-slate-800/80">
                         <Link
                             href="/"
-                            className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors group"
+                            className="group inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-400 transition-colors hover:text-slate-900 dark:hover:text-white"
                         >
                             <i className="fas fa-arrow-left text-[9px] transition-transform group-hover:-translate-x-1"></i>
                             <span>Back to Portfolio</span>
@@ -215,7 +255,9 @@ export default function Login({ status }) {
             </div>
 
             {/* Animations & Keyframes */}
-            <style dangerouslySetInnerHTML={{ __html: `
+            <style
+                dangerouslySetInnerHTML={{
+                    __html: `
                 @keyframes fadeInUp {
                     from { opacity: 0; transform: translateY(15px); }
                     to { opacity: 1; transform: translateY(0); }
@@ -227,7 +269,9 @@ export default function Login({ status }) {
                 .animate-snake {
                     animation: snake 4s linear infinite;
                 }
-            `}} />
+            `,
+                }}
+            />
         </div>
     );
 }

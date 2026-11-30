@@ -14,7 +14,14 @@ export default function Navbar() {
 
     // --- Active Section State & Scroll Spy ---
     const [activeSection, setActiveSection] = useState('home');
-    const sections = ['home', 'about', 'skills', 'resume', 'projects', 'contact'];
+    const sections = [
+        'home',
+        'about',
+        'skills',
+        'resume',
+        'projects',
+        'contact',
+    ];
 
     useEffect(() => {
         const handleScroll = () => {
@@ -26,7 +33,10 @@ export default function Navbar() {
                     const top = element.offsetTop;
                     const height = element.offsetHeight;
 
-                    if (scrollPosition >= top && scrollPosition < top + height) {
+                    if (
+                        scrollPosition >= top &&
+                        scrollPosition < top + height
+                    ) {
                         setActiveSection(sectionId);
                     }
                 }
@@ -56,36 +66,45 @@ export default function Navbar() {
     }, [isDark]);
 
     const handleThemeToggle = () => {
-        setIsDark(prev => !prev);
+        setIsDark((prev) => !prev);
     };
 
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
     return (
-        <nav className="fixed top-0 left-0 right-0 w-full z-50 glass-panel border-b border-slate-200/60 dark:border-slate-800/60">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
-                <Link href="/#home" className="group relative py-2.5 px-3 inline-flex items-center">
-                    <div className="absolute inset-0 bg-gradient-to-r from-sky-500/10 via-indigo-500/10 to-purple-500/10 rounded-xl blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+        <nav className="glass-panel fixed top-0 right-0 left-0 z-50 w-full border-b border-slate-200/60 dark:border-slate-800/60">
+            <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6">
+                <Link
+                    href="/#home"
+                    className="group relative inline-flex items-center px-3 py-2.5"
+                >
+                    <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-sky-500/10 via-indigo-500/10 to-purple-500/10 opacity-0 blur-md transition-opacity duration-500 group-hover:opacity-100"></div>
 
                     <span
-                        className="relative text-3xl sm:text-4xl font-extrabold tracking-wide font-['Brush_Script_MT',cursive,serif] select-none transform transition-transform duration-300 group-hover:scale-105"
+                        className="relative transform font-['Brush_Script_MT',cursive,serif] text-3xl font-extrabold tracking-wide transition-transform duration-300 select-none group-hover:scale-105 sm:text-4xl"
                         style={{
-                            background: 'linear-gradient(270deg, #38bdf8, #818cf8, #c084fc, #38bdf8)',
+                            background:
+                                'linear-gradient(270deg, #38bdf8, #818cf8, #c084fc, #38bdf8)',
                             backgroundSize: '300% 300%',
                             WebkitBackgroundClip: 'text',
                             WebkitTextFillColor: 'transparent',
-                            animation: 'gradientShift 6s ease infinite'
+                            animation: 'gradientShift 6s ease infinite',
                         }}
                     >
                         Amr
-                        <span className="inline-block text-sky-400 animate-bounce ml-0.5" style={{ WebkitTextFillColor: '#38bdf8' }}>.</span>
+                        <span
+                            className="ml-0.5 inline-block animate-bounce text-sky-400"
+                            style={{ WebkitTextFillColor: '#38bdf8' }}
+                        >
+                            .
+                        </span>
                     </span>
 
-                    <span className="absolute bottom-1 left-3 right-3 h-0.5 bg-gradient-to-r from-sky-400 via-indigo-500 to-purple-500 scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-left rounded-full shadow-sm shadow-sky-500/50"></span>
+                    <span className="absolute right-3 bottom-1 left-3 h-0.5 origin-left scale-x-0 rounded-full bg-gradient-to-r from-sky-400 via-indigo-500 to-purple-500 shadow-sm shadow-sky-500/50 transition-transform duration-500 group-hover:scale-x-100"></span>
                 </Link>
 
                 {/* Desktop Nav */}
-                <nav className="hidden md:flex items-center space-x-8 font-semibold text-sm">
+                <nav className="hidden items-center space-x-8 text-sm font-semibold md:flex">
                     {navItems.map((item) => {
                         const isActive = activeSection === item.id;
 
@@ -95,13 +114,13 @@ export default function Navbar() {
                                 href={item.hash}
                                 className={`relative py-1 transition-colors duration-300 ${
                                     isActive
-                                        ? 'text-dodger-500 dark:text-dodger-400 font-bold'
-                                        : 'text-slate-700 dark:text-slate-200 hover:text-dodger-500 dark:hover:text-dodger-400'
+                                        ? 'font-bold text-dodger-500 dark:text-dodger-400'
+                                        : 'text-slate-700 hover:text-dodger-500 dark:text-slate-200 dark:hover:text-dodger-400'
                                 }`}
                             >
                                 {item.label}
                                 {isActive && (
-                                    <span className="absolute bottom-0 left-0 w-full h-0.5 bg-dodger-500 dark:bg-dodger-400 rounded-full animate-fade-in"></span>
+                                    <span className="animate-fade-in absolute bottom-0 left-0 h-0.5 w-full rounded-full bg-dodger-500 dark:bg-dodger-400"></span>
                                 )}
                             </a>
                         );
@@ -113,14 +132,14 @@ export default function Navbar() {
                         onClick={handleThemeToggle}
                         id="theme-toggle"
                         aria-label="Toggle theme"
-                        className="p-2.5 rounded-xl glass-card text-slate-700 dark:text-slate-200 hover:scale-105 active:scale-95 transition-all"
+                        className="glass-card rounded-xl p-2.5 text-slate-700 transition-all hover:scale-105 active:scale-95 dark:text-slate-200"
                     >
                         <i
                             id="theme-icon"
                             className={`fas text-lg transition-transform duration-300 ${
                                 isDark
-                                    ? 'fa-sun text-amber-400 rotate-180'
-                                    : 'fa-moon text-violet-500 rotate-0'
+                                    ? 'fa-sun rotate-180 text-amber-400'
+                                    : 'fa-moon rotate-0 text-violet-500'
                             }`}
                         ></i>
                     </button>
@@ -129,16 +148,22 @@ export default function Navbar() {
                         onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                         id="mobile-menu-btn"
                         aria-label="Toggle menu"
-                        className="md:hidden p-2.5 rounded-xl glass-card text-slate-800 dark:text-slate-100 focus:outline-none"
+                        className="glass-card rounded-xl p-2.5 text-slate-800 focus:outline-none md:hidden dark:text-slate-100"
                     >
-                        <i id="menu-icon" className={`fas ${mobileMenuOpen ? 'fa-times' : 'fa-bars'} text-lg`}></i>
+                        <i
+                            id="menu-icon"
+                            className={`fas ${mobileMenuOpen ? 'fa-times' : 'fa-bars'} text-lg`}
+                        ></i>
                     </button>
                 </div>
             </div>
 
             {/* Mobile Menu */}
-            <div id="mobile-menu" className={`${mobileMenuOpen ? 'block' : 'hidden'} md:hidden w-full border-t border-slate-200/80 dark:border-slate-800/80 bg-slate-50/95 dark:bg-darkbg/95 backdrop-blur-xl px-6 py-6 transition-all duration-300`}>
-                <nav className="flex flex-col space-y-4 font-semibold text-sm text-center">
+            <div
+                id="mobile-menu"
+                className={`${mobileMenuOpen ? 'block' : 'hidden'} w-full border-t border-slate-200/80 bg-slate-50/95 px-6 py-6 backdrop-blur-xl transition-all duration-300 md:hidden dark:border-slate-800/80 dark:bg-darkbg/95`}
+            >
+                <nav className="flex flex-col space-y-4 text-center text-sm font-semibold">
                     {navItems.map((item, index) => {
                         const isActive = activeSection === item.id;
 
@@ -148,11 +173,13 @@ export default function Navbar() {
                                 href={item.hash}
                                 onClick={() => setMobileMenuOpen(false)}
                                 className={`py-2 transition-colors duration-300 ${
-                                    index !== navItems.length - 1 ? 'border-b border-slate-200/50 dark:border-slate-800/50' : ''
+                                    index !== navItems.length - 1
+                                        ? 'border-b border-slate-200/50 dark:border-slate-800/50'
+                                        : ''
                                 } ${
                                     isActive
-                                        ? 'text-dodger-500 dark:text-dodger-400 font-bold'
-                                        : 'text-slate-700 dark:text-slate-200 hover:text-dodger-500'
+                                        ? 'font-bold text-dodger-500 dark:text-dodger-400'
+                                        : 'text-slate-700 hover:text-dodger-500 dark:text-slate-200'
                                 }`}
                             >
                                 {item.label}

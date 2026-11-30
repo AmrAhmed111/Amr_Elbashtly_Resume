@@ -30,15 +30,16 @@ export function sanitizeSkillColor(color) {
 
 export default function ProjectSkillsCell({ skills, onOpenAll }) {
     const skillsList = Array.isArray(skills)
-        ? skills.filter((skill) => skill && typeof skill.name === 'string' && skill.name.trim() !== '')
+        ? skills.filter(
+              (skill) =>
+                  skill &&
+                  typeof skill.name === 'string' &&
+                  skill.name.trim() !== '',
+          )
         : [];
 
     if (skillsList.length === 0) {
-        return (
-            <span className="text-[11px] text-slate-400">
-                —
-            </span>
-        );
+        return <span className="text-[11px] text-slate-400">—</span>;
     }
 
     return (
@@ -46,7 +47,7 @@ export default function ProjectSkillsCell({ skills, onOpenAll }) {
             {skillsList.slice(0, 3).map((skill, idx) => (
                 <span
                     key={`${skill.name}-${idx}`}
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded whitespace-nowrap ${sanitizeSkillColor(skill.color)}`}
+                    className={`rounded px-2 py-0.5 text-[10px] font-bold whitespace-nowrap ${sanitizeSkillColor(skill.color)}`}
                 >
                     {skill.name}
                 </span>
@@ -56,7 +57,7 @@ export default function ProjectSkillsCell({ skills, onOpenAll }) {
                 <button
                     type="button"
                     onClick={onOpenAll}
-                    className="text-[10px] font-extrabold px-2 py-0.5 rounded bg-violet-500/15 hover:bg-violet-500/25 text-violet-600 dark:text-violet-400 whitespace-nowrap transition-colors cursor-pointer"
+                    className="cursor-pointer rounded bg-violet-500/15 px-2 py-0.5 text-[10px] font-extrabold whitespace-nowrap text-violet-600 transition-colors hover:bg-violet-500/25 dark:text-violet-400"
                 >
                     +{skillsList.length - 3}
                 </button>

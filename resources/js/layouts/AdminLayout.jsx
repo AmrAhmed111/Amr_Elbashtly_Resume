@@ -50,13 +50,13 @@ export default function AdminLayout({ children }) {
     };
 
     return (
-        <div className="min-h-screen bg-slate-50 dark:bg-[#0B0F19] text-slate-900 dark:text-slate-100 flex transition-colors duration-300 w-full relative">
+        <div className="relative flex min-h-screen w-full bg-slate-50 text-slate-900 transition-colors duration-300 dark:bg-[#0B0F19] dark:text-slate-100">
             <FlasherNotifications />
 
             {isMobileOpen && (
                 <div
                     onClick={() => setIsMobileOpen(false)}
-                    className="fixed inset-0 bg-slate-900/40 backdrop-blur-xs z-40 lg:hidden transition-opacity"
+                    className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-xs transition-opacity lg:hidden"
                 />
             )}
 
@@ -67,7 +67,7 @@ export default function AdminLayout({ children }) {
             />
 
             <div
-                className={`flex-1 flex flex-col min-w-0 transition-all duration-300 w-full ${
+                className={`flex w-full min-w-0 flex-1 flex-col transition-all duration-300 ${
                     isCollapsed ? 'lg:pl-20' : 'lg:pl-64'
                 }`}
             >
@@ -78,7 +78,7 @@ export default function AdminLayout({ children }) {
                     onToggleTheme={handleToggleTheme}
                 />
 
-                <main className="p-4 sm:p-6 lg:p-8 space-y-6 sm:space-y-8">
+                <main className="space-y-6 p-4 sm:space-y-8 sm:p-6 lg:p-8">
                     {children}
                 </main>
 

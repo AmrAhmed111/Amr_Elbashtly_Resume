@@ -19,8 +19,12 @@ export default function FlasherNotifications() {
                 window.flasher = flasher;
             }
 
-            const styles = Array.isArray(messages.styles) ? messages.styles : [];
-            const scripts = Array.isArray(messages.scripts) ? messages.scripts : [];
+            const styles = Array.isArray(messages.styles)
+                ? messages.styles
+                : [];
+            const scripts = Array.isArray(messages.scripts)
+                ? messages.scripts
+                : [];
 
             styles.forEach((href) => {
                 if (!href) return;
@@ -49,7 +53,7 @@ export default function FlasherNotifications() {
                         script.onerror = () => resolve();
                         document.body.appendChild(script);
                     });
-                })
+                }),
             );
 
             if (!isCancelled) {

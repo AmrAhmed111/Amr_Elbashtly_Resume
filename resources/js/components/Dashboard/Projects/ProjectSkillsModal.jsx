@@ -9,15 +9,15 @@ export default function ProjectSkillsModal({ project, onClose }) {
     return (
         <div
             onClick={onClose}
-            className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-hidden overscroll-contain"
+            className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden overscroll-contain bg-slate-950/60 p-4 backdrop-blur-xs"
         >
             <div
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-md rounded-2xl bg-white dark:bg-[#131B2E] border border-slate-200 dark:border-slate-800 p-5 shadow-2xl space-y-4 max-h-[85vh] overflow-y-auto overscroll-contain"
+                className="max-h-[85vh] w-full max-w-md space-y-4 overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-[#131B2E]"
             >
-                <div className="flex items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3">
+                <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3 dark:border-slate-800">
                     <div className="min-w-0">
-                        <h3 className="text-sm font-extrabold text-slate-900 dark:text-white truncate">
+                        <h3 className="truncate text-sm font-extrabold text-slate-900 dark:text-white">
                             {project.title}
                         </h3>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400">
@@ -28,7 +28,7 @@ export default function ProjectSkillsModal({ project, onClose }) {
                         type="button"
                         onClick={onClose}
                         aria-label="Close skills modal"
-                        className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                        className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-slate-100 text-slate-500 transition-colors hover:text-slate-800 dark:bg-slate-800 dark:hover:text-white"
                     >
                         <i className="fas fa-xmark text-xs"></i>
                     </button>
@@ -38,7 +38,7 @@ export default function ProjectSkillsModal({ project, onClose }) {
                     {skillsList.map((skill, idx) => (
                         <span
                             key={`${skill.name}-${idx}`}
-                            className={`text-xs font-bold px-2.5 py-1 rounded-lg ${sanitizeSkillColor(skill.color)}`}
+                            className={`rounded-lg px-2.5 py-1 text-xs font-bold ${sanitizeSkillColor(skill.color)}`}
                         >
                             {skill.name}
                         </span>

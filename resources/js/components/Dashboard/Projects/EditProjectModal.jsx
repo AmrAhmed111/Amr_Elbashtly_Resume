@@ -5,7 +5,12 @@ import { SKILL_COLOR_OPTIONS } from './AddProjectModal';
 
 const MAX_SKILLS = 40;
 const MAX_FILE_SIZE_MB = 4;
-const ALLOWED_MIME_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+const ALLOWED_MIME_TYPES = [
+    'image/jpeg',
+    'image/png',
+    'image/webp',
+    'image/gif',
+];
 const MAX_IMAGE_WIDTH = 1600;
 const IMAGE_QUALITY = 0.82;
 
@@ -47,15 +52,19 @@ async function compressImageBeforeUpload(file) {
 
                     const baseName = file.name.replace(/\.[^/.]+$/, '');
                     const ext = blob.type === 'image/webp' ? 'webp' : 'jpg';
-                    const compressedFile = new File([blob], `${baseName}.${ext}`, {
-                        type: blob.type,
-                        lastModified: Date.now(),
-                    });
+                    const compressedFile = new File(
+                        [blob],
+                        `${baseName}.${ext}`,
+                        {
+                            type: blob.type,
+                            lastModified: Date.now(),
+                        },
+                    );
 
                     resolve(compressedFile);
                 },
                 'image/webp',
-                IMAGE_QUALITY
+                IMAGE_QUALITY,
             );
         };
 
@@ -82,7 +91,12 @@ function resolveExistingImageSrc(path) {
     return `/storage/${normalized}`;
 }
 
-export default function EditProjectModal({ project, isOpen, onClose, categories }) {
+export default function EditProjectModal({
+    project,
+    isOpen,
+    onClose,
+    categories,
+}) {
     const { errors: pageErrors } = usePage().props;
 
     const [title, setTitle] = useState('');
@@ -117,24 +131,36 @@ export default function EditProjectModal({ project, isOpen, onClose, categories 
 
         const initialSkills = Array.isArray(project.skills)
             ? project.skills
-                    .map((s) => {
-                        if (typeof s === 'string') {
-                            const trimmed = s.trim();
-                            return trimmed ? { name: trimmed.slice(0, 60), color: SKILL_COLOR_OPTIONS[0].value } : null;
-                        }
-                        const name = typeof s?.name === 'string' ? s.name.trim() : '';
-                        if (!name) return null;
-                        return {
-                            name: name.slice(0, 60),
-                            color: sanitizeSkillColor(s?.color || SKILL_COLOR_OPTIONS[0].value),
-                        };
-                    })
-                    .filter(Boolean)
+                  .map((s) => {
+                      if (typeof s === 'string') {
+                          const trimmed = s.trim();
+                          return trimmed
+                              ? {
+                                    name: trimmed.slice(0, 60),
+                                    color: SKILL_COLOR_OPTIONS[0].value,
+                                }
+                              : null;
+                      }
+                      const name =
+                          typeof s?.name === 'string' ? s.name.trim() : '';
+                      if (!name) return null;
+                      return {
+                          name: name.slice(0, 60),
+                          color: sanitizeSkillColor(
+                              s?.color || SKILL_COLOR_OPTIONS[0].value,
+                          ),
+                      };
+                  })
+                  .filter(Boolean)
             : [];
 
-        const existingList = Array.isArray(project.images) ? project.images : [];
+        const existingList = Array.isArray(project.images)
+            ? project.images
+            : [];
         const currentPrimary =
-            existingList.find((img) => Boolean(img.is_primary)) || existingList[0] || null;
+            existingList.find((img) => Boolean(img.is_primary)) ||
+            existingList[0] ||
+            null;
 
         setTitle(project.title || '');
         setCategoryId(project.category_id ? String(project.category_id) : '');
@@ -177,23 +203,30 @@ export default function EditProjectModal({ project, isOpen, onClose, categories 
         if (!isColorMenuOpen) return;
 
         const handleOutsideClick = (event) => {
-            if (colorMenuRef.current && !colorMenuRef.current.contains(event.target)) {
+            if (
+                colorMenuRef.current &&
+                !colorMenuRef.current.contains(event.target)
+            ) {
                 setIsColorMenuOpen(false);
             }
         };
 
         document.addEventListener('mousedown', handleOutsideClick);
-        return () => document.removeEventListener('mousedown', handleOutsideClick);
+        return () =>
+            document.removeEventListener('mousedown', handleOutsideClick);
     }, [isColorMenuOpen]);
 
     if (!isOpen || !project) return null;
 
-    const mergedErrors = { ...(pageErrors || {}), ...serverErrors };
+    const mergedErrors = { ...pageErrors, ...serverErrors };
     const selectedColorOption =
-        SKILL_COLOR_OPTIONS.find((opt) => opt.value === skillColor) || SKILL_COLOR_OPTIONS[0];
+        SKILL_COLOR_OPTIONS.find((opt) => opt.value === skillColor) ||
+        SKILL_COLOR_OPTIONS[0];
 
     const existingImages = Array.isArray(project.images) ? project.images : [];
-    const activeExistingImages = existingImages.filter((img) => !removedImageIds.includes(img.id));
+    const activeExistingImages = existingImages.filter(
+        (img) => !removedImageIds.includes(img.id),
+    );
 
     const clearFieldError = (field) => {
         setClientErrors((prev) => {
@@ -229,7 +262,8 @@ export default function EditProjectModal({ project, isOpen, onClose, categories 
 
         for (const file of filesArray) {
             if (!ALLOWED_MIME_TYPES.includes(file.type)) {
-                formatOrSizeError = 'Only JPG, PNG, WEBP, and GIF images are allowed.';
+                formatOrSizeError =
+                    'Only JPG, PNG, WEBP, and GIF images are allowed.';
                 continue;
             }
             if (file.size > MAX_FILE_SIZE_MB * 1024 * 1024) {
@@ -243,14 +277,20 @@ export default function EditProjectModal({ project, isOpen, onClose, categories 
             setIsCompressingImages(true);
             try {
                 const processedFiles = await Promise.all(
-                    candidateFiles.map((file) => compressImageBeforeUpload(file))
+                    candidateFiles.map((file) =>
+                        compressImageBeforeUpload(file),
+                    ),
                 );
 
                 const updatedNewImages = [...newImages, ...processedFiles];
                 setNewImages(updatedNewImages);
                 clearFieldError('images');
 
-                if (activeExistingImages.length === 0 && !primaryImageId && updatedNewImages.length === processedFiles.length) {
+                if (
+                    activeExistingImages.length === 0 &&
+                    !primaryImageId &&
+                    updatedNewImages.length === processedFiles.length
+                ) {
                     setNewThumbnailIndex(0);
                 }
 
@@ -303,7 +343,9 @@ export default function EditProjectModal({ project, isOpen, onClose, categories 
         setRemovedImageIds(nextRemoved);
 
         if (!isCurrentlyRemoved && primaryImageId === imgId) {
-            const remaining = existingImages.filter((img) => !nextRemoved.includes(img.id));
+            const remaining = existingImages.filter(
+                (img) => !nextRemoved.includes(img.id),
+            );
             if (remaining.length > 0) {
                 setPrimaryImageId(remaining[0].id);
             } else {
@@ -353,18 +395,25 @@ export default function EditProjectModal({ project, isOpen, onClose, categories 
         const trimmed = skillName.trim();
 
         if (!trimmed) {
-            setSkillInputError('Please enter a skill name before clicking Add.');
+            setSkillInputError(
+                'Please enter a skill name before clicking Add.',
+            );
             return;
         }
 
         if (skills.length >= MAX_SKILLS) {
-            setSkillInputError(`You can add up to ${MAX_SKILLS} skills per project.`);
+            setSkillInputError(
+                `You can add up to ${MAX_SKILLS} skills per project.`,
+            );
             return;
         }
 
         setSkills([
             ...skills,
-            { name: trimmed.slice(0, 60), color: sanitizeSkillColor(skillColor) },
+            {
+                name: trimmed.slice(0, 60),
+                color: sanitizeSkillColor(skillColor),
+            },
         ]);
         setSkillName('');
         setSkillInputError('');
@@ -391,14 +440,16 @@ export default function EditProjectModal({ project, isOpen, onClose, categories 
         }
 
         const remainingExistingCount = existingImages.filter(
-            (img) => !removedImageIds.includes(img.id)
+            (img) => !removedImageIds.includes(img.id),
         ).length;
         const totalImagesCount =
-            remainingExistingCount + (Array.isArray(newImages) ? newImages.length : 0);
+            remainingExistingCount +
+            (Array.isArray(newImages) ? newImages.length : 0);
 
         if (totalImagesCount === 0) {
             nextErrors.images =
-                clientErrors.images || 'Please keep or upload at least one project image.';
+                clientErrors.images ||
+                'Please keep or upload at least one project image.';
         } else if (clientErrors.images) {
             nextErrors.images = clientErrors.images;
         }
@@ -425,7 +476,11 @@ export default function EditProjectModal({ project, isOpen, onClose, categories 
 
         if (primaryImageId !== null && primaryImageId !== undefined) {
             payload.primary_image_id = primaryImageId;
-        } else if (newImages.length > 0 && newThumbnailIndex !== null && newThumbnailIndex !== undefined) {
+        } else if (
+            newImages.length > 0 &&
+            newThumbnailIndex !== null &&
+            newThumbnailIndex !== undefined
+        ) {
             payload.new_thumbnail_index = newThumbnailIndex;
         }
 
@@ -449,25 +504,27 @@ export default function EditProjectModal({ project, isOpen, onClose, categories 
 
     const titleError = mergedErrors.title || clientErrors.title;
     const categoryError = mergedErrors.category_id || clientErrors.category_id;
-    const descriptionError = mergedErrors.description || clientErrors.description;
+    const descriptionError =
+        mergedErrors.description || clientErrors.description;
     const imagesError = mergedErrors.images || clientErrors.images;
 
     return (
         <div
             onClick={handleClose}
-            className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-hidden overscroll-contain"
+            className="fixed inset-0 z-50 flex items-center justify-center overflow-hidden overscroll-contain bg-slate-950/60 p-4 backdrop-blur-xs"
         >
             <div
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-4xl rounded-2xl bg-white dark:bg-[#131B2E] border border-slate-200 dark:border-slate-800 p-5 sm:p-6 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto overscroll-contain"
+                className="max-h-[90vh] w-full max-w-4xl space-y-5 overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-6 dark:border-slate-800 dark:bg-[#131B2E]"
             >
-                <div className="flex items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3.5">
+                <div className="flex items-center justify-between gap-3 border-b border-slate-100 pb-3.5 dark:border-slate-800">
                     <div>
                         <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
                             Edit Project
                         </h2>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                            Update project details, manage existing or new images, and edit technologies.
+                            Update project details, manage existing or new
+                            images, and edit technologies.
                         </p>
                     </div>
                     <button
@@ -475,48 +532,57 @@ export default function EditProjectModal({ project, isOpen, onClose, categories 
                         onClick={handleClose}
                         disabled={processing || isCompressingImages}
                         aria-label="Close edit project modal"
-                        className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-slate-800 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                        className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-slate-100 text-slate-500 transition-colors hover:text-slate-800 dark:bg-slate-800 dark:hover:text-white"
                     >
                         <i className="fas fa-xmark text-xs"></i>
                     </button>
                 </div>
 
-                <form onSubmit={handleSubmit} noValidate className="space-y-4 text-xs">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <form
+                    onSubmit={handleSubmit}
+                    noValidate
+                    className="space-y-4 text-xs"
+                >
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                         <div>
-                            <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1.5">
+                            <label className="mb-1.5 block font-bold text-slate-700 dark:text-slate-200">
                                 Title <span className="text-rose-500">*</span>
                             </label>
                             <input
                                 type="text"
                                 value={title}
-                                onChange={(e) => handleTitleChange(e.target.value)}
+                                onChange={(e) =>
+                                    handleTitleChange(e.target.value)
+                                }
                                 placeholder="e.g. Portfolio Admin Dashboard"
-                                className={`w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
+                                className={`w-full rounded-xl border bg-slate-50 px-3.5 py-2.5 text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:outline-none dark:bg-slate-800/60 dark:text-white ${
                                     titleError
                                         ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500/20'
-                                        : 'border-slate-200 dark:border-slate-700/80 focus:border-dodger-500 focus:ring-dodger-500/20'
+                                        : 'border-slate-200 focus:border-dodger-500 focus:ring-dodger-500/20 dark:border-slate-700/80'
                                 }`}
                             />
                             {titleError && (
-                                <p className="text-[11px] text-rose-500 font-semibold mt-1">
+                                <p className="mt-1 text-[11px] font-semibold text-rose-500">
                                     {titleError}
                                 </p>
                             )}
                         </div>
 
                         <div>
-                            <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1.5">
-                                Category <span className="text-rose-500">*</span>
+                            <label className="mb-1.5 block font-bold text-slate-700 dark:text-slate-200">
+                                Category{' '}
+                                <span className="text-rose-500">*</span>
                             </label>
                             <div className="relative">
                                 <select
                                     value={categoryId}
-                                    onChange={(e) => handleCategorySelect(e.target.value)}
-                                    className={`w-full appearance-none pl-3.5 pr-10 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0F172A] border text-slate-800 dark:text-slate-100 font-semibold focus:outline-none focus:ring-2 cursor-pointer ${
+                                    onChange={(e) =>
+                                        handleCategorySelect(e.target.value)
+                                    }
+                                    className={`w-full cursor-pointer appearance-none rounded-xl border bg-slate-50 py-2.5 pr-10 pl-3.5 font-semibold text-slate-800 focus:ring-2 focus:outline-none dark:bg-[#0F172A] dark:text-slate-100 ${
                                         categoryError
                                             ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500/20'
-                                            : 'border-slate-200 dark:border-slate-700/90 focus:border-dodger-500 focus:ring-dodger-500/20'
+                                            : 'border-slate-200 focus:border-dodger-500 focus:ring-dodger-500/20 dark:border-slate-700/90'
                                     }`}
                                 >
                                     <option value="">Select Category</option>
@@ -531,7 +597,7 @@ export default function EditProjectModal({ project, isOpen, onClose, categories 
                                 </span>
                             </div>
                             {categoryError && (
-                                <p className="text-[11px] text-rose-500 font-semibold mt-1">
+                                <p className="mt-1 text-[11px] font-semibold text-rose-500">
                                     {categoryError}
                                 </p>
                             )}
@@ -539,22 +605,24 @@ export default function EditProjectModal({ project, isOpen, onClose, categories 
                     </div>
 
                     <div>
-                        <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1.5">
+                        <label className="mb-1.5 block font-bold text-slate-700 dark:text-slate-200">
                             Description <span className="text-rose-500">*</span>
                         </label>
                         <textarea
                             rows="7"
                             value={description}
-                            onChange={(e) => handleDescriptionChange(e.target.value)}
+                            onChange={(e) =>
+                                handleDescriptionChange(e.target.value)
+                            }
                             placeholder="Brief summary of the project..."
-                            className={`w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
+                            className={`w-full rounded-xl border bg-slate-50 px-3.5 py-2.5 text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:outline-none dark:bg-slate-800/60 dark:text-white ${
                                 descriptionError
                                     ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500/20'
-                                    : 'border-slate-200 dark:border-slate-700/80 focus:border-dodger-500 focus:ring-dodger-500/20'
+                                    : 'border-slate-200 focus:border-dodger-500 focus:ring-dodger-500/20 dark:border-slate-700/80'
                             }`}
                         />
                         {descriptionError && (
-                            <p className="text-[11px] text-rose-500 font-semibold mt-1">
+                            <p className="mt-1 text-[11px] font-semibold text-rose-500">
                                 {descriptionError}
                             </p>
                         )}
@@ -567,36 +635,47 @@ export default function EditProjectModal({ project, isOpen, onClose, categories 
                                     Current Project Images
                                 </label>
                                 <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                                    {activeExistingImages.length} active · {removedImageIds.length} marked to remove
+                                    {activeExistingImages.length} active ·{' '}
+                                    {removedImageIds.length} marked to remove
                                 </span>
                             </div>
 
-                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                                 {existingImages.map((img, idx) => {
-                                    const isRemoved = removedImageIds.includes(img.id);
-                                    const isMain = !isRemoved && primaryImageId === img.id;
-                                    const src = resolveExistingImageSrc(img.image_path);
+                                    const isRemoved = removedImageIds.includes(
+                                        img.id,
+                                    );
+                                    const isMain =
+                                        !isRemoved && primaryImageId === img.id;
+                                    const src = resolveExistingImageSrc(
+                                        img.image_path,
+                                    );
 
                                     return (
                                         <div
                                             key={img.id ?? idx}
-                                            className={`group relative rounded-xl overflow-hidden border transition-all bg-slate-100 dark:bg-[#0B1020] ${
+                                            className={`group relative overflow-hidden rounded-xl border bg-slate-100 transition-all dark:bg-[#0B1020] ${
                                                 isRemoved
                                                     ? 'border-rose-500/60 opacity-60'
                                                     : isMain
-                                                        ? 'border-dodger-500 ring-2 ring-dodger-500/30'
-                                                        : 'border-slate-200 dark:border-slate-700/80'
+                                                      ? 'border-dodger-500 ring-2 ring-dodger-500/30'
+                                                      : 'border-slate-200 dark:border-slate-700/80'
                                             }`}
                                         >
                                             {src ? (
                                                 <img
                                                     src={src}
                                                     alt={`${project.title} - ${idx + 1}`}
-                                                    onClick={() => !isRemoved && handleSelectExistingAsMain(img.id)}
-                                                    className={`w-full h-32 object-cover ${!isRemoved ? 'cursor-pointer' : ''}`}
+                                                    onClick={() =>
+                                                        !isRemoved &&
+                                                        handleSelectExistingAsMain(
+                                                            img.id,
+                                                        )
+                                                    }
+                                                    className={`h-32 w-full object-cover ${!isRemoved ? 'cursor-pointer' : ''}`}
                                                 />
                                             ) : (
-                                                <div className="w-full h-32 flex items-center justify-center text-slate-400">
+                                                <div className="flex h-32 w-full items-center justify-center text-slate-400">
                                                     <i className="fas fa-image text-lg"></i>
                                                 </div>
                                             )}
@@ -604,35 +683,57 @@ export default function EditProjectModal({ project, isOpen, onClose, categories 
                                             {!isRemoved && (
                                                 <button
                                                     type="button"
-                                                    onClick={() => handleSelectExistingAsMain(img.id)}
-                                                    className={`absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-bold shadow cursor-pointer transition-colors ${
+                                                    onClick={() =>
+                                                        handleSelectExistingAsMain(
+                                                            img.id,
+                                                        )
+                                                    }
+                                                    className={`absolute top-2 left-2 cursor-pointer rounded-md px-2 py-0.5 text-[10px] font-bold shadow transition-colors ${
                                                         isMain
                                                             ? 'bg-dodger-500 text-white'
                                                             : 'bg-slate-900/80 text-slate-200 hover:bg-slate-900'
                                                     }`}
                                                 >
-                                                    {isMain ? 'Thumbnail' : 'Set Thumb'}
+                                                    {isMain
+                                                        ? 'Thumbnail'
+                                                        : 'Set Thumb'}
                                                 </button>
                                             )}
 
                                             <button
                                                 type="button"
-                                                onClick={() => handleToggleRemoveExisting(img.id)}
-                                                aria-label={isRemoved ? 'Restore image' : 'Remove image'}
-                                                className={`absolute top-2 right-2 h-6 px-2 rounded-lg text-[10px] font-bold text-white flex items-center justify-center shadow cursor-pointer transition-colors ${
+                                                onClick={() =>
+                                                    handleToggleRemoveExisting(
+                                                        img.id,
+                                                    )
+                                                }
+                                                aria-label={
+                                                    isRemoved
+                                                        ? 'Restore image'
+                                                        : 'Remove image'
+                                                }
+                                                className={`absolute top-2 right-2 flex h-6 cursor-pointer items-center justify-center rounded-lg px-2 text-[10px] font-bold text-white shadow transition-colors ${
                                                     isRemoved
                                                         ? 'bg-emerald-600/95 hover:bg-emerald-600'
                                                         : 'bg-rose-600/90 hover:bg-rose-600'
                                                 }`}
                                             >
-                                                {isRemoved ? 'Undo' : <i className="fas fa-xmark text-[10px]"></i>}
+                                                {isRemoved ? (
+                                                    'Undo'
+                                                ) : (
+                                                    <i className="fas fa-xmark text-[10px]"></i>
+                                                )}
                                             </button>
 
-                                            <div className="px-2.5 py-1.5 bg-white/95 dark:bg-[#131B2E] border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2 text-[10px]">
+                                            <div className="flex items-center justify-between gap-2 border-t border-slate-200/80 bg-white/95 px-2.5 py-1.5 text-[10px] dark:border-slate-800 dark:bg-[#131B2E]">
                                                 <span className="truncate font-semibold text-slate-700 dark:text-slate-300">
-                                                    {isRemoved ? 'Will be removed' : `Image #${idx + 1}`}
+                                                    {isRemoved
+                                                        ? 'Will be removed'
+                                                        : `Image #${idx + 1}`}
                                                 </span>
-                                                <span className="text-slate-400 shrink-0">Saved</span>
+                                                <span className="shrink-0 text-slate-400">
+                                                    Saved
+                                                </span>
                                             </div>
                                         </div>
                                     );
@@ -679,12 +780,12 @@ export default function EditProjectModal({ project, isOpen, onClose, categories 
                                     fileInputRef.current?.click();
                                 }
                             }}
-                            className={`group/drop relative min-h-[180px] rounded-2xl border-2 border-dashed p-5 sm:p-6 flex flex-col items-center justify-center text-center transition-all duration-200 cursor-pointer select-none ${
+                            className={`group/drop relative flex min-h-[180px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed p-5 text-center transition-all duration-200 select-none sm:p-6 ${
                                 isDragging
-                                    ? 'border-dodger-500 bg-dodger-500/10 dark:bg-dodger-500/15 shadow-xl shadow-dodger-500/15 scale-[1.01]'
+                                    ? 'scale-[1.01] border-dodger-500 bg-dodger-500/10 shadow-xl shadow-dodger-500/15 dark:bg-dodger-500/15'
                                     : imagesError
-                                        ? 'border-rose-500/80 bg-rose-500/[0.03] dark:bg-rose-500/[0.05]'
-                                        : 'border-slate-300 dark:border-slate-700/90 bg-slate-50/90 dark:bg-[#0B1020] hover:border-dodger-500/80 dark:hover:border-dodger-500/70 hover:bg-dodger-500/[0.03] dark:hover:bg-[#10182C]'
+                                      ? 'border-rose-500/80 bg-rose-500/[0.03] dark:bg-rose-500/[0.05]'
+                                      : 'border-slate-300 bg-slate-50/90 hover:border-dodger-500/80 hover:bg-dodger-500/[0.03] dark:border-slate-700/90 dark:bg-[#0B1020] dark:hover:border-dodger-500/70 dark:hover:bg-[#10182C]'
                             }`}
                         >
                             <input
@@ -699,55 +800,63 @@ export default function EditProjectModal({ project, isOpen, onClose, categories 
                                 className="hidden"
                             />
 
-                            <div className="w-12 h-12 mb-3 rounded-2xl bg-gradient-to-tr from-dodger-500/15 to-violet-600/15 dark:from-dodger-500/20 dark:to-violet-600/20 border border-dodger-500/25 dark:border-dodger-400/20 text-dodger-600 dark:text-dodger-400 flex items-center justify-center shadow-inner group-hover/drop:scale-105 transition-transform duration-200">
-                                <i className={`fas ${isCompressingImages ? 'fa-spinner fa-spin' : 'fa-cloud-arrow-up'} text-lg`}></i>
+                            <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-2xl border border-dodger-500/25 bg-gradient-to-tr from-dodger-500/15 to-violet-600/15 text-dodger-600 shadow-inner transition-transform duration-200 group-hover/drop:scale-105 dark:border-dodger-400/20 dark:from-dodger-500/20 dark:to-violet-600/20 dark:text-dodger-400">
+                                <i
+                                    className={`fas ${isCompressingImages ? 'fa-spinner fa-spin' : 'fa-cloud-arrow-up'} text-lg`}
+                                ></i>
                             </div>
 
-                            <p className="text-xs sm:text-sm font-extrabold text-slate-800 dark:text-slate-100">
+                            <p className="text-xs font-extrabold text-slate-800 sm:text-sm dark:text-slate-100">
                                 {isCompressingImages ? (
                                     'Optimizing selected images...'
                                 ) : (
                                     <>
                                         Drag & drop new images here, or{' '}
-                                        <span className="text-dodger-600 dark:text-dodger-400 underline underline-offset-4">
+                                        <span className="text-dodger-600 underline underline-offset-4 dark:text-dodger-400">
                                             browse from device
                                         </span>
                                     </>
                                 )}
                             </p>
 
-                            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 max-w-md leading-relaxed">
-                                Optional: upload additional images (JPG, PNG, WEBP, GIF) and set any image as thumbnail.
+                            <p className="mt-1 max-w-md text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
+                                Optional: upload additional images (JPG, PNG,
+                                WEBP, GIF) and set any image as thumbnail.
                             </p>
 
-                            <div className="mt-3 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 text-[10px] font-bold text-slate-600 dark:text-slate-300">
+                            <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-slate-200/80 bg-white px-3 py-1 text-[10px] font-bold text-slate-600 dark:border-slate-700/80 dark:bg-slate-800/80 dark:text-slate-300">
                                 <i className="fas fa-images text-violet-500"></i>
                                 <span>Multiple selection supported</span>
                             </div>
                         </div>
 
                         {imagesError && (
-                            <p className="text-[11px] text-rose-500 font-semibold">
+                            <p className="text-[11px] font-semibold text-rose-500">
                                 {imagesError}
                             </p>
                         )}
                         {Object.keys(mergedErrors)
                             .filter((key) => key.startsWith('images.'))
                             .map((key) => (
-                                <p key={key} className="text-[11px] text-rose-500">
+                                <p
+                                    key={key}
+                                    className="text-[11px] text-rose-500"
+                                >
                                     {mergedErrors[key]}
                                 </p>
                             ))}
 
                         {previews.length > 0 && (
-                            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-1">
+                            <div className="grid grid-cols-2 gap-3 pt-1 sm:grid-cols-3">
                                 {previews.map((img, idx) => {
-                                    const isMain = primaryImageId === null && newThumbnailIndex === idx;
+                                    const isMain =
+                                        primaryImageId === null &&
+                                        newThumbnailIndex === idx;
 
                                     return (
                                         <div
                                             key={`${img.name}-${idx}`}
-                                            className={`group relative rounded-xl overflow-hidden border transition-all bg-slate-100 dark:bg-[#0B1020] ${
+                                            className={`group relative overflow-hidden rounded-xl border bg-slate-100 transition-all dark:bg-[#0B1020] ${
                                                 isMain
                                                     ? 'border-dodger-500 ring-2 ring-dodger-500/30'
                                                     : 'border-slate-200 dark:border-slate-700/80'
@@ -756,36 +865,44 @@ export default function EditProjectModal({ project, isOpen, onClose, categories 
                                             <img
                                                 src={img.url}
                                                 alt={img.name}
-                                                onClick={() => handleSelectNewAsMain(idx)}
-                                                className="w-full h-32 object-cover cursor-pointer"
+                                                onClick={() =>
+                                                    handleSelectNewAsMain(idx)
+                                                }
+                                                className="h-32 w-full cursor-pointer object-cover"
                                             />
 
                                             <button
                                                 type="button"
-                                                onClick={() => handleSelectNewAsMain(idx)}
-                                                className={`absolute top-2 left-2 px-2 py-0.5 rounded-md text-[10px] font-bold shadow cursor-pointer transition-colors ${
+                                                onClick={() =>
+                                                    handleSelectNewAsMain(idx)
+                                                }
+                                                className={`absolute top-2 left-2 cursor-pointer rounded-md px-2 py-0.5 text-[10px] font-bold shadow transition-colors ${
                                                     isMain
                                                         ? 'bg-dodger-500 text-white'
                                                         : 'bg-slate-900/80 text-slate-200 hover:bg-slate-900'
                                                 }`}
                                             >
-                                                {isMain ? 'Thumbnail' : 'Set Thumb'}
+                                                {isMain
+                                                    ? 'Thumbnail'
+                                                    : 'Set Thumb'}
                                             </button>
 
                                             <button
                                                 type="button"
-                                                onClick={() => handleRemoveNewImage(idx)}
+                                                onClick={() =>
+                                                    handleRemoveNewImage(idx)
+                                                }
                                                 aria-label={`Remove ${img.name}`}
-                                                className="absolute top-2 right-2 w-6 h-6 rounded-lg bg-rose-600/90 hover:bg-rose-600 text-white flex items-center justify-center shadow cursor-pointer transition-colors"
+                                                className="absolute top-2 right-2 flex h-6 w-6 cursor-pointer items-center justify-center rounded-lg bg-rose-600/90 text-white shadow transition-colors hover:bg-rose-600"
                                             >
                                                 <i className="fas fa-xmark text-[10px]"></i>
                                             </button>
 
-                                            <div className="px-2.5 py-1.5 bg-white/95 dark:bg-[#131B2E] border-t border-slate-200/80 dark:border-slate-800 flex items-center justify-between gap-2 text-[10px]">
+                                            <div className="flex items-center justify-between gap-2 border-t border-slate-200/80 bg-white/95 px-2.5 py-1.5 text-[10px] dark:border-slate-800 dark:bg-[#131B2E]">
                                                 <span className="truncate font-semibold text-slate-700 dark:text-slate-300">
                                                     {img.name}
                                                 </span>
-                                                <span className="text-slate-400 shrink-0">
+                                                <span className="shrink-0 text-slate-400">
                                                     {img.sizeKb} KB
                                                 </span>
                                             </div>
@@ -796,9 +913,9 @@ export default function EditProjectModal({ project, isOpen, onClose, categories 
                         )}
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                         <div>
-                            <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1.5">
+                            <label className="mb-1.5 block font-bold text-slate-700 dark:text-slate-200">
                                 GitHub URL
                             </label>
                             <input
@@ -806,24 +923,25 @@ export default function EditProjectModal({ project, isOpen, onClose, categories 
                                 value={github}
                                 onChange={(e) => {
                                     setGithub(e.target.value);
-                                    if (mergedErrors.github) clearFieldError('github');
+                                    if (mergedErrors.github)
+                                        clearFieldError('github');
                                 }}
                                 placeholder="https://github.com/..."
-                                className={`w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
+                                className={`w-full rounded-xl border bg-slate-50 px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:outline-none dark:bg-slate-800/60 dark:text-white ${
                                     mergedErrors.github
                                         ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500/20'
-                                        : 'border-slate-200 dark:border-slate-700/80 focus:border-dodger-500 focus:ring-dodger-500/20'
+                                        : 'border-slate-200 focus:border-dodger-500 focus:ring-dodger-500/20 dark:border-slate-700/80'
                                 }`}
                             />
                             {mergedErrors.github && (
-                                <p className="text-[11px] text-rose-500 font-semibold mt-1">
+                                <p className="mt-1 text-[11px] font-semibold text-rose-500">
                                     {mergedErrors.github}
                                 </p>
                             )}
                         </div>
 
                         <div>
-                            <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1.5">
+                            <label className="mb-1.5 block font-bold text-slate-700 dark:text-slate-200">
                                 CodePen URL
                             </label>
                             <input
@@ -831,24 +949,25 @@ export default function EditProjectModal({ project, isOpen, onClose, categories 
                                 value={codepen}
                                 onChange={(e) => {
                                     setCodepen(e.target.value);
-                                    if (mergedErrors.codepen) clearFieldError('codepen');
+                                    if (mergedErrors.codepen)
+                                        clearFieldError('codepen');
                                 }}
                                 placeholder="https://codepen.io/..."
-                                className={`w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
+                                className={`w-full rounded-xl border bg-slate-50 px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:outline-none dark:bg-slate-800/60 dark:text-white ${
                                     mergedErrors.codepen
                                         ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500/20'
-                                        : 'border-slate-200 dark:border-slate-700/80 focus:border-dodger-500 focus:ring-dodger-500/20'
+                                        : 'border-slate-200 focus:border-dodger-500 focus:ring-dodger-500/20 dark:border-slate-700/80'
                                 }`}
                             />
                             {mergedErrors.codepen && (
-                                <p className="text-[11px] text-rose-500 font-semibold mt-1">
+                                <p className="mt-1 text-[11px] font-semibold text-rose-500">
                                     {mergedErrors.codepen}
                                 </p>
                             )}
                         </div>
 
                         <div>
-                            <label className="block font-bold text-slate-700 dark:text-slate-200 mb-1.5">
+                            <label className="mb-1.5 block font-bold text-slate-700 dark:text-slate-200">
                                 Live Demo URL
                             </label>
                             <input
@@ -856,17 +975,18 @@ export default function EditProjectModal({ project, isOpen, onClose, categories 
                                 value={liveDemo}
                                 onChange={(e) => {
                                     setLiveDemo(e.target.value);
-                                    if (mergedErrors.live_demo) clearFieldError('live_demo');
+                                    if (mergedErrors.live_demo)
+                                        clearFieldError('live_demo');
                                 }}
                                 placeholder="https://..."
-                                className={`w-full px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/60 border text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
+                                className={`w-full rounded-xl border bg-slate-50 px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:outline-none dark:bg-slate-800/60 dark:text-white ${
                                     mergedErrors.live_demo
                                         ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500/20'
-                                        : 'border-slate-200 dark:border-slate-700/80 focus:border-dodger-500 focus:ring-dodger-500/20'
+                                        : 'border-slate-200 focus:border-dodger-500 focus:ring-dodger-500/20 dark:border-slate-700/80'
                                 }`}
                             />
                             {mergedErrors.live_demo && (
-                                <p className="text-[11px] text-rose-500 font-semibold mt-1">
+                                <p className="mt-1 text-[11px] font-semibold text-rose-500">
                                     {mergedErrors.live_demo}
                                 </p>
                             )}
@@ -883,13 +1003,16 @@ export default function EditProjectModal({ project, isOpen, onClose, categories 
                             </span>
                         </div>
 
-                        <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
+                        <div className="flex flex-col items-stretch gap-2 sm:flex-row sm:items-center">
                             <input
                                 type="text"
                                 value={skillName}
                                 onChange={(e) => {
                                     setSkillName(e.target.value);
-                                    if (skillInputError && e.target.value.trim() !== '') {
+                                    if (
+                                        skillInputError &&
+                                        e.target.value.trim() !== ''
+                                    ) {
                                         setSkillInputError('');
                                     }
                                 }}
@@ -900,66 +1023,91 @@ export default function EditProjectModal({ project, isOpen, onClose, categories 
                                     }
                                 }}
                                 placeholder="Skill name (e.g. Laravel, React)"
-                                className={`flex-1 min-w-0 px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 transition-all ${
+                                className={`min-w-0 flex-1 rounded-xl border bg-slate-50 px-3 py-2.5 text-slate-900 transition-all placeholder:text-slate-400 focus:ring-2 focus:outline-none dark:bg-slate-800/60 dark:text-white ${
                                     skillInputError
                                         ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500/20'
-                                        : 'border-slate-200 dark:border-slate-700/80 focus:border-dodger-500 focus:ring-dodger-500/20'
+                                        : 'border-slate-200 focus:border-dodger-500 focus:ring-dodger-500/20 dark:border-slate-700/80'
                                 }`}
                             />
 
-                            <div ref={colorMenuRef} className="relative sm:w-56 shrink-0">
+                            <div
+                                ref={colorMenuRef}
+                                className="relative shrink-0 sm:w-56"
+                            >
                                 <button
                                     type="button"
-                                    onClick={() => setIsColorMenuOpen((prev) => !prev)}
+                                    onClick={() =>
+                                        setIsColorMenuOpen((prev) => !prev)
+                                    }
                                     aria-expanded={isColorMenuOpen}
                                     aria-label="Choose skill badge color"
-                                    className="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0F172A] border border-slate-200 dark:border-slate-700/90 hover:border-dodger-500/70 text-slate-800 dark:text-slate-100 font-semibold flex items-center justify-between gap-2 focus:outline-none focus:border-dodger-500 focus:ring-2 focus:ring-dodger-500/20 transition-all cursor-pointer"
+                                    className="flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 font-semibold text-slate-800 transition-all hover:border-dodger-500/70 focus:border-dodger-500 focus:ring-2 focus:ring-dodger-500/20 focus:outline-none dark:border-slate-700/90 dark:bg-[#0F172A] dark:text-slate-100"
                                 >
-                                    <span className="flex items-center gap-2 min-w-0">
-                                        <span className={`w-4 h-4 rounded-full shrink-0 ring-2 ring-white dark:ring-slate-900 shadow-xs ${selectedColorOption.swatch}`}></span>
-                                        <span className="truncate font-bold">{selectedColorOption.label}</span>
+                                    <span className="flex min-w-0 items-center gap-2">
+                                        <span
+                                            className={`h-4 w-4 shrink-0 rounded-full shadow-xs ring-2 ring-white dark:ring-slate-900 ${selectedColorOption.swatch}`}
+                                        ></span>
+                                        <span className="truncate font-bold">
+                                            {selectedColorOption.label}
+                                        </span>
                                     </span>
-                                    <span className="flex items-center gap-2 shrink-0">
-                                        <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-md max-w-[72px] truncate ${selectedColorOption.value}`}>
+                                    <span className="flex shrink-0 items-center gap-2">
+                                        <span
+                                            className={`max-w-[72px] truncate rounded-md px-2 py-0.5 text-[10px] font-extrabold ${selectedColorOption.value}`}
+                                        >
                                             {skillName.trim() || 'Preview'}
                                         </span>
-                                        <i className={`fas fa-chevron-up text-[10px] text-slate-400 transition-transform duration-150 ${isColorMenuOpen ? 'rotate-180' : ''}`}></i>
+                                        <i
+                                            className={`fas fa-chevron-up text-[10px] text-slate-400 transition-transform duration-150 ${isColorMenuOpen ? 'rotate-180' : ''}`}
+                                        ></i>
                                     </span>
                                 </button>
 
                                 {isColorMenuOpen && (
-                                    <div className="absolute right-0 bottom-full mb-1.5 w-80 sm:w-[23rem] max-h-60 overflow-y-auto rounded-2xl bg-white dark:bg-[#131B2E] border border-slate-200 dark:border-slate-700/90 shadow-2xl p-2.5 z-50">
-                                        <div className="px-1.5 pb-1.5 mb-1.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                                    <div className="absolute right-0 bottom-full z-50 mb-1.5 max-h-60 w-80 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-2.5 shadow-2xl sm:w-[23rem] dark:border-slate-700/90 dark:bg-[#131B2E]">
+                                        <div className="mb-1.5 flex items-center justify-between border-b border-slate-100 px-1.5 pb-1.5 text-[10px] font-bold tracking-wider text-slate-400 uppercase dark:border-slate-800">
                                             <span>Select Badge Color</span>
-                                            <span>{SKILL_COLOR_OPTIONS.length} colors</span>
+                                            <span>
+                                                {SKILL_COLOR_OPTIONS.length}{' '}
+                                                colors
+                                            </span>
                                         </div>
 
-                                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                                        <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3">
                                             {SKILL_COLOR_OPTIONS.map((opt) => {
-                                                const isSelected = opt.value === skillColor;
+                                                const isSelected =
+                                                    opt.value === skillColor;
 
                                                 return (
                                                     <button
                                                         key={opt.label}
                                                         type="button"
                                                         onClick={() => {
-                                                            setSkillColor(opt.value);
-                                                            setIsColorMenuOpen(false);
+                                                            setSkillColor(
+                                                                opt.value,
+                                                            );
+                                                            setIsColorMenuOpen(
+                                                                false,
+                                                            );
                                                         }}
-                                                        className={`w-full px-2 py-1.5 rounded-xl flex items-center justify-between gap-1 text-left transition-all cursor-pointer ${
+                                                        className={`flex w-full cursor-pointer items-center justify-between gap-1 rounded-xl px-2 py-1.5 text-left transition-all ${
                                                             isSelected
-                                                                ? 'bg-dodger-500/10 dark:bg-dodger-500/20 ring-1 ring-dodger-500/40'
+                                                                ? 'bg-dodger-500/10 ring-1 ring-dodger-500/40 dark:bg-dodger-500/20'
                                                                 : 'hover:bg-slate-100 dark:hover:bg-slate-800/70'
                                                         }`}
                                                     >
-                                                        <span className="flex items-center gap-1.5 min-w-0">
-                                                            <span className={`w-3.5 h-3.5 rounded-full shrink-0 ring-1 ring-black/10 dark:ring-white/15 ${opt.swatch}`}></span>
-                                                            <span className="font-bold text-[11px] text-slate-800 dark:text-slate-100 truncate">
+                                                        <span className="flex min-w-0 items-center gap-1.5">
+                                                            <span
+                                                                className={`h-3.5 w-3.5 shrink-0 rounded-full ring-1 ring-black/10 dark:ring-white/15 ${opt.swatch}`}
+                                                            ></span>
+                                                            <span className="truncate text-[11px] font-bold text-slate-800 dark:text-slate-100">
                                                                 {opt.label}
                                                             </span>
                                                         </span>
 
-                                                        <span className={`text-[9px] font-extrabold px-1.5 py-0.5 rounded shrink-0 ${opt.value}`}>
+                                                        <span
+                                                            className={`shrink-0 rounded px-1.5 py-0.5 text-[9px] font-extrabold ${opt.value}`}
+                                                        >
                                                             Aa
                                                         </span>
                                                     </button>
@@ -973,14 +1121,14 @@ export default function EditProjectModal({ project, isOpen, onClose, categories 
                             <button
                                 type="button"
                                 onClick={handleAddSkill}
-                                className="px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold transition-colors cursor-pointer shrink-0"
+                                className="shrink-0 cursor-pointer rounded-xl bg-slate-100 px-4 py-2.5 font-bold text-slate-700 transition-colors hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                             >
                                 + Add
                             </button>
                         </div>
 
                         {skillInputError && (
-                            <p className="text-[11px] text-rose-500 font-semibold mt-1">
+                            <p className="mt-1 text-[11px] font-semibold text-rose-500">
                                 {skillInputError}
                             </p>
                         )}
@@ -990,14 +1138,16 @@ export default function EditProjectModal({ project, isOpen, onClose, categories 
                                 {skills.map((skill, idx) => (
                                     <span
                                         key={`${skill.name}-${idx}`}
-                                        className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-1 rounded-lg ${sanitizeSkillColor(skill.color)}`}
+                                        className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-[11px] font-bold ${sanitizeSkillColor(skill.color)}`}
                                     >
                                         <span>{skill.name}</span>
                                         <button
                                             type="button"
-                                            onClick={() => handleRemoveSkill(idx)}
+                                            onClick={() =>
+                                                handleRemoveSkill(idx)
+                                            }
                                             aria-label={`Remove ${skill.name}`}
-                                            className="hover:opacity-75 cursor-pointer"
+                                            className="cursor-pointer hover:opacity-75"
                                         >
                                             <i className="fas fa-xmark text-[10px]"></i>
                                         </button>
@@ -1007,33 +1157,35 @@ export default function EditProjectModal({ project, isOpen, onClose, categories 
                         )}
 
                         {mergedErrors.skills && (
-                            <p className="text-[11px] text-rose-500 font-semibold mt-1">
+                            <p className="mt-1 text-[11px] font-semibold text-rose-500">
                                 {mergedErrors.skills}
                             </p>
                         )}
                     </div>
 
-                    <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100 dark:border-slate-800">
+                    <div className="flex items-center justify-end gap-2.5 border-t border-slate-100 pt-3 dark:border-slate-800">
                         <button
                             type="button"
                             onClick={handleClose}
                             disabled={processing || isCompressingImages}
-                            className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold transition-colors cursor-pointer disabled:opacity-50"
+                            className="cursor-pointer rounded-xl bg-slate-100 px-4 py-2 font-bold text-slate-700 transition-colors hover:bg-slate-200 disabled:opacity-50 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
                         >
                             Cancel
                         </button>
                         <button
                             type="submit"
                             disabled={processing || isCompressingImages}
-                            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-gradient-to-tr from-dodger-500 to-violet-600 text-white font-bold shadow-lg shadow-dodger-500/25 hover:opacity-95 transition-all cursor-pointer disabled:opacity-50"
+                            className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-gradient-to-tr from-dodger-500 to-violet-600 px-4 py-2 font-bold text-white shadow-lg shadow-dodger-500/25 transition-all hover:opacity-95 disabled:opacity-50"
                         >
-                            {(processing || isCompressingImages) && <i className="fas fa-spinner fa-spin text-xs"></i>}
+                            {(processing || isCompressingImages) && (
+                                <i className="fas fa-spinner fa-spin text-xs"></i>
+                            )}
                             <span>
                                 {isCompressingImages
                                     ? 'Optimizing...'
                                     : processing
-                                        ? 'Updating...'
-                                        : 'Save Changes'}
+                                      ? 'Updating...'
+                                      : 'Save Changes'}
                             </span>
                         </button>
                     </div>

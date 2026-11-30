@@ -19,7 +19,7 @@ export default function ScrollToTop() {
     const scrollToTop = () => {
         window.scrollTo({
             top: 0,
-            behavior: 'smooth'
+            behavior: 'smooth',
         });
     };
 
@@ -29,7 +29,7 @@ export default function ScrollToTop() {
         <button
             onClick={scrollToTop}
             aria-label="Scroll to top"
-            className="fixed bottom-6 right-6 z-50 w-11 h-11 rounded-2xl gradient-bg text-white shadow-lg shadow-violet-500/25 flex items-center justify-center text-xs transition-all duration-300 hover:scale-110 cursor-pointer"
+            className="gradient-bg fixed right-6 bottom-6 z-50 flex h-11 w-11 cursor-pointer items-center justify-center rounded-2xl text-xs text-white shadow-lg shadow-violet-500/25 transition-all duration-300 hover:scale-110"
         >
             <i className="fas fa-arrow-up"></i>
         </button>

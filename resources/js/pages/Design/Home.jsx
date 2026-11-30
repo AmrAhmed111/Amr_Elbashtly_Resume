@@ -56,7 +56,7 @@ export default function Home({ projects, categories }) {
                 }
             });
 
-            document.querySelectorAll('.mobile-link').forEach(link => {
+            document.querySelectorAll('.mobile-link').forEach((link) => {
                 link.addEventListener('click', () => {
                     mobileMenu.classList.add('hidden');
                     menuIcon.classList.remove('fa-times');
@@ -77,9 +77,11 @@ export default function Home({ projects, categories }) {
                 'Tailwind CSS & Bootstrap (Responsive UI).',
                 'JavaScript (ES6+ & DOM Manipulation).',
                 'Git & GitHub (Version Control).',
-                'HTML5 & CSS3 (Semantic & Modern Layouts).'
+                'HTML5 & CSS3 (Semantic & Modern Layouts).',
             ];
-            let wordIdx = 0, charIdx = 0, isDeleting = false;
+            let wordIdx = 0,
+                charIdx = 0,
+                isDeleting = false;
 
             function typeLoop() {
                 if (!typingText) return;
@@ -107,20 +109,28 @@ export default function Home({ projects, categories }) {
         }
 
         // --- 5. Intersection Observer Scroll Animations ---
-        const observerElements = document.querySelectorAll('.reveal, .reveal-right');
+        const observerElements = document.querySelectorAll(
+            '.reveal, .reveal-right',
+        );
         if (observerElements.length > 0) {
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('active');
-                        entry.target.querySelectorAll('.progress-bar').forEach(bar => {
-                            bar.style.width = bar.getAttribute('data-width');
-                        });
-                    }
-                });
-            }, { threshold: 0.1 });
+            const observer = new IntersectionObserver(
+                (entries) => {
+                    entries.forEach((entry) => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('active');
+                            entry.target
+                                .querySelectorAll('.progress-bar')
+                                .forEach((bar) => {
+                                    bar.style.width =
+                                        bar.getAttribute('data-width');
+                                });
+                        }
+                    });
+                },
+                { threshold: 0.1 },
+            );
 
-            observerElements.forEach(el => observer.observe(el));
+            observerElements.forEach((el) => observer.observe(el));
         }
 
         // --- 6. Filter Projects ---
@@ -128,18 +138,25 @@ export default function Home({ projects, categories }) {
         const projectCards = document.querySelectorAll('.project-card');
 
         if (filterBtns.length > 0) {
-            filterBtns.forEach(btn => {
+            filterBtns.forEach((btn) => {
                 btn.addEventListener('click', () => {
-                    filterBtns.forEach(b => {
-                        b.classList.remove('active', 'gradient-bg', 'text-white');
+                    filterBtns.forEach((b) => {
+                        b.classList.remove(
+                            'active',
+                            'gradient-bg',
+                            'text-white',
+                        );
                         b.classList.add('glass-card');
                     });
                     btn.classList.add('active', 'gradient-bg', 'text-white');
                     btn.classList.remove('glass-card');
 
                     const filter = btn.getAttribute('data-filter');
-                    projectCards.forEach(card => {
-                        if (filter === 'all' || card.getAttribute('data-category').includes(filter)) {
+                    projectCards.forEach((card) => {
+                        if (
+                            filter === 'all' ||
+                            card.getAttribute('data-category').includes(filter)
+                        ) {
                             card.style.display = 'block';
                         } else {
                             card.style.display = 'none';
@@ -159,8 +176,11 @@ export default function Home({ projects, categories }) {
             <FlasherNotifications />
 
             {/* Ambient Background Glows */}
-            <div className="fixed top-0 left-1/4 w-72 sm:w-96 h-72 sm:h-96 bg-dodger-500/20 rounded-full filter blur-[120px] pointer-events-none animate-pulse-glow z-0"></div>
-            <div className="fixed top-1/3 right-5 w-80 sm:w-[30rem] h-80 sm:h-[30rem] bg-violet-500/15 rounded-full filter blur-[140px] pointer-events-none animate-pulse-glow z-0" style={{ animationDelay: '2s' }}></div>
+            <div className="pointer-events-none fixed top-0 left-1/4 z-0 h-72 w-72 animate-pulse-glow rounded-full bg-dodger-500/20 blur-[120px] filter sm:h-96 sm:w-96"></div>
+            <div
+                className="pointer-events-none fixed top-1/3 right-5 z-0 h-80 w-80 animate-pulse-glow rounded-full bg-violet-500/15 blur-[140px] filter sm:h-[30rem] sm:w-[30rem]"
+                style={{ animationDelay: '2s' }}
+            ></div>
 
             {/* Navbar */}
             <Navbar />

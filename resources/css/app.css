@@ -10,33 +10,44 @@
         'Instrument Sans', ui-sans-serif, system-ui, sans-serif,
         'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
         'Noto Color Emoji';
-    --color-dodger-400: #60A5FA;
-    --color-dodger-500: #1E90FF;
-    --color-dodger-600: #1C7ED6;
+    --color-dodger-400: #60a5fa;
+    --color-dodger-500: #1e90ff;
+    --color-dodger-600: #1c7ed6;
 
-    --color-violet-400: #A78BFA;
-    --color-violet-500: #8A2BE2;
-    --color-violet-600: #7C3AED;
+    --color-violet-400: #a78bfa;
+    --color-violet-500: #8a2be2;
+    --color-violet-600: #7c3aed;
 
-    --color-darkbg: #0B0F19;
-    --color-darkcard: #131B2E;
+    --color-darkbg: #0b0f19;
+    --color-darkcard: #131b2e;
 
     --animate-float: float 6s ease-in-out infinite;
     --animate-pulse-glow: pulseGlow 5s ease-in-out infinite;
     --animate-spin-slow: spin 20s linear infinite;
 
     @keyframes float {
-        0%, 100% { transform: translateY(0px); }
-        50% { transform: translateY(-10px); }
+        0%,
+        100% {
+            transform: translateY(0px);
+        }
+        50% {
+            transform: translateY(-10px);
+        }
     }
 
     @keyframes pulseGlow {
-        0%, 100% { opacity: 0.35; }
-        50% { opacity: 0.75; }
+        0%,
+        100% {
+            opacity: 0.35;
+        }
+        50% {
+            opacity: 0.75;
+        }
     }
 }
 
-html, body {
+html,
+body {
     max-width: 100%;
     overflow-x: hidden !important;
     font-family: 'Inter', sans-serif;
@@ -83,20 +94,22 @@ html, body {
 
 /* Gradient Utilities */
 .gradient-text {
-    background: linear-gradient(135deg, #1E90FF 0%, #8A2BE2 100%);
+    background: linear-gradient(135deg, #1e90ff 0%, #8a2be2 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 }
 
 .gradient-bg {
-    background: linear-gradient(135deg, #1E90FF 0%, #8A2BE2 100%);
+    background: linear-gradient(135deg, #1e90ff 0%, #8a2be2 100%);
 }
 
 /* Scroll Animations */
 .reveal {
     opacity: 0;
     transform: translateY(30px);
-    transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    transition:
+        opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
     will-change: opacity, transform;
 }
 .reveal.active {
@@ -107,7 +120,9 @@ html, body {
 .reveal-right {
     opacity: 0;
     transform: translateX(30px);
-    transition: opacity 0.8s ease-out, transform 0.8s ease-out;
+    transition:
+        opacity 0.8s ease-out,
+        transform 0.8s ease-out;
 }
 .reveal-right.active {
     opacity: 1;
@@ -119,10 +134,10 @@ html, body {
     width: 8px;
 }
 ::-webkit-scrollbar-track {
-    background: #0B0F19;
+    background: #0b0f19;
 }
 ::-webkit-scrollbar-thumb {
-    background: linear-gradient(#1E90FF, #8A2BE2);
+    background: linear-gradient(#1e90ff, #8a2be2);
     border-radius: 4px;
 }
 
@@ -131,14 +146,24 @@ html, body {
 }
 
 @keyframes gradientShift {
-    0% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-    100% { background-position: 0% 50%; }
+    0% {
+        background-position: 0% 50%;
+    }
+    50% {
+        background-position: 100% 50%;
+    }
+    100% {
+        background-position: 0% 50%;
+    }
 }
 
 @keyframes marquee {
-    0% { transform: translateX(0); }
-    100% { transform: translateX(-50%); }
+    0% {
+        transform: translateX(0);
+    }
+    100% {
+        transform: translateX(-50%);
+    }
 }
 
 .animate-marquee {
@@ -151,12 +176,13 @@ html, body {
     animation-play-state: paused;
 }
 
-
 /* =========================== Dashboard Style ======================= */
 .custom-card {
     background: #ffffff;
     border: 1px solid rgba(226, 232, 240, 0.9);
-    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px -1px rgba(0, 0, 0, 0.01);
+    box-shadow:
+        0 4px 6px -1px rgba(0, 0, 0, 0.02),
+        0 2px 4px -1px rgba(0, 0, 0, 0.01);
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 .dark .custom-card {
@@ -177,5 +203,7 @@ html, body {
 }
 
 aside {
-    transition: width 0.3s ease, transform 0.3s ease;
+    transition:
+        width 0.3s ease,
+        transform 0.3s ease;
 }
