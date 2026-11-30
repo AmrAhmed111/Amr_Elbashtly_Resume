@@ -1,5 +1,6 @@
 # 🚀 Portfolio & Project Management Platform
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Visit_Website-0EA5E9?style=for-the-badge&logo=googlechrome&logoColor=white)](https://elbashtly.com)
 [![Laravel](https://img.shields.io/badge/Laravel-Full--Stack-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)](https://laravel.com)
 [![Inertia.js](https://img.shields.io/badge/Inertia.js-SPA%20Bridge-9553E9?style=for-the-badge)](https://inertiajs.com)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict%20Types-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
@@ -8,6 +9,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge)](./LICENSE)
 
 A production-minded full-stack portfolio and project management web application engineered with **Laravel**, **Inertia.js**, **TypeScript**, and **Tailwind CSS**. The platform pairs a public-facing portfolio and interactive media showcase with a protected management workspace for maintaining projects, categories, and visual assets cleanly and reliably.
+
+🔗 **Live Website:** [https://elbashtly.com](https://elbashtly.com)
 
 ---
 
