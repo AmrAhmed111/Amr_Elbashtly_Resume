@@ -5,10 +5,11 @@
 [![Inertia.js](https://img.shields.io/badge/Inertia.js-SPA%20Bridge-9553E9?style=for-the-badge)](https://inertiajs.com)
 [![React](https://img.shields.io/badge/React-JSX-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-UI%20Styling-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
+[![Vite](https://img.shields.io/badge/Vite-Asset%20Bundler-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vite.dev)
 [![PHPStan](https://img.shields.io/badge/PHPStan-Static%20Analysis-4F5D95?style=for-the-badge)](https://phpstan.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge)](./LICENSE)
 
-A production-minded full-stack portfolio and project management web application engineered with **Laravel**, **Inertia.js**, **React (JSX)**, and **Tailwind CSS**. The platform pairs a public-facing portfolio and interactive media showcase with a protected management workspace for maintaining projects, categories, and visual assets cleanly and reliably.
+A production-minded full-stack portfolio and project management web application engineered with **Laravel**, **Inertia.js**, **React (JSX)**, **Tailwind CSS**, and **Vite**. The platform pairs a public-facing portfolio and interactive media showcase with a protected management workspace for maintaining projects, categories, and visual assets cleanly and reliably.
 
 🔗 **Live Website:** [https://elbashtly.com](https://elbashtly.com)
 
@@ -43,7 +44,7 @@ A production-minded full-stack portfolio and project management web application 
 | Layer                 | Technologies & Tools                                                 |
 | :-------------------- | :------------------------------------------------------------------- |
 | **Backend**           | PHP, Laravel, Eloquent ORM, Form Requests, Database Transactions     |
-| **Frontend**          | Inertia.js, React (JSX), JavaScript, Tailwind CSS                    |
+| **Frontend**          | Inertia.js, React (JSX), JavaScript, Tailwind CSS, Vite              |
 | **Media & Storage**   | Custom `NativeWebpConverter`, Laravel Filesystem (`public` disk)     |
 | **Database**          | Relational Database, Migrations, Seeders, Model Factories            |
 | **Code Quality & QA** | Composer, npm, `vp check`, Laravel Pint, PHPStan, `php artisan test` |
@@ -130,7 +131,7 @@ Make sure you have the following installed before starting:
     php artisan serve
     ```
 
-    And start the frontend asset/development server in a second terminal:
+    And start the **Vite** frontend development server in a second terminal:
 
     ```bash
     npm run dev
