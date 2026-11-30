@@ -14,31 +14,35 @@ A production-minded full-stack portfolio and project management web application 
 ## ✨ Key Features & Capabilities
 
 ### 🌐 Public Portfolio & Showcase Experience
+
 - **Dynamic Project Discovery**: Visitors can explore featured projects and filter the portfolio across categories (`Frontend`, `Backend`, `Fullstack`, `Tutorial`) with smooth, modern UI transitions.
 - **Interactive Image Previewer**: Each gallery item opens in a dedicated preview experience equipped with zoom-in, zoom-out, and reset controls, smooth mouse-drag panning, touch pinch-to-zoom support, and one-click image downloading.
 - **Contact & Inquiry Workflow**: Includes structured validation and database persistence so visitors can reach out reliably while keeping incoming submissions organized.
 
 ### 🛠️ Project & Media Management Workspace
+
 - **Full CRUD & Bulk Operations**: Authenticated administrators can create, update, delete, and bulk-delete projects through dedicated controller actions and strict Form Request validation/sanitization.
 - **Rich Project Metadata**: Supports organizing projects by category, attaching skill/technology tags with customizable visual badges, and selecting a primary cover image for each project.
 - **Transactional Media Lifecycle**: File deletions are coordinated safely after database commits so orphaned or removed media files are cleaned up without risking inconsistent database state.
 
 ### 🖼️ Automated Image Processing (`NativeWebpConverter`)
+
 - **Standardized WebP Pipeline**: Uploaded images (`JPG`, `JPEG`, `PNG`, `WEBP`, `GIF`) are processed and converted into optimized `WEBP` files stored on Laravel's `public` disk, improving load performance and storage consistency across the application.
 
 ### 🛡️ Engineering Quality & CI Pipeline
+
 - **Enforced Code Standards**: Every commit and pull request can be verified end-to-end using `composer ci:check`, combining frontend formatting/linting, TypeScript strict type checking, Laravel Pint style rules, PHPStan static analysis, and automated test suites.
 
 ---
 
 ## 🧱 Tech Stack
 
-| Layer | Technologies & Tools |
-| :--- | :--- |
-| **Backend** | PHP, Laravel, Eloquent ORM, Form Requests, Database Transactions |
-| **Frontend** | Inertia.js, TypeScript, Tailwind CSS |
-| **Media & Storage** | Custom `NativeWebpConverter`, Laravel Filesystem (`public` disk) |
-| **Database** | Relational Database, Migrations, Seeders, Model Factories |
+| Layer                 | Technologies & Tools                                                                 |
+| :-------------------- | :----------------------------------------------------------------------------------- |
+| **Backend**           | PHP, Laravel, Eloquent ORM, Form Requests, Database Transactions                     |
+| **Frontend**          | Inertia.js, TypeScript, Tailwind CSS                                                 |
+| **Media & Storage**   | Custom `NativeWebpConverter`, Laravel Filesystem (`public` disk)                     |
+| **Database**          | Relational Database, Migrations, Seeders, Model Factories                            |
 | **Code Quality & QA** | Composer, npm, `vp check`, `tsc --noEmit`, Laravel Pint, PHPStan, `php artisan test` |
 
 ---
@@ -71,7 +75,9 @@ A production-minded full-stack portfolio and project management web application 
 Follow these steps in order to set up and run the project on your local machine.
 
 ### Prerequisites
+
 Make sure you have the following installed before starting:
+
 - **PHP** & **Composer**
 - **Node.js** & **npm**
 - A supported relational **Database** (such as MySQL, PostgreSQL, or SQLite, matching your `.env` setup)
@@ -79,43 +85,49 @@ Make sure you have the following installed before starting:
 ### Step-by-Step Setup
 
 1. **Download / Clone the Repository**
-   ```bash
-   git clone [https://github.com/AmrAhmed111/Amr_Elbashtly_Resume.git](https://github.com/AmrAhmed111/Amr_Elbashtly_Resume.git)
-   cd REPO_NAME
-   ```
-   *(Alternatively, download the ZIP archive from GitHub, extract it, and open your terminal inside the project folder.)*
+
+    ```bash
+    git clone [https://github.com/AmrAhmed111/Amr_Elbashtly_Resume.git](https://github.com/AmrAhmed111/Amr_Elbashtly_Resume.git)
+    cd REPO_NAME
+    ```
+
+    _(Alternatively, download the ZIP archive from GitHub, extract it, and open your terminal inside the project folder.)_
 
 2. **Install Backend & Frontend Dependencies**
-   ```bash
-   composer install
-   npm install
-   ```
+
+    ```bash
+    composer install
+    npm install
+    ```
 
 3. **Create & Configure the Environment File**
-   ```bash
-   cp .env.example .env
-   php artisan key:generate
-   ```
-   Open `.env` and configure your `APP_URL` and database connection settings (`DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`).
+
+    ```bash
+    cp .env.example .env
+    php artisan key:generate
+    ```
+
+    Open `.env` and configure your `APP_URL` and database connection settings (`DB_CONNECTION`, `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD`).
 
 4. **Prepare the Database & Storage Symlink**
-   ```bash
-   php artisan migrate --seed
-   php artisan storage:link
-   ```
-   - `php artisan migrate --seed` creates the database tables and populates initial categories and sample data.
-   - `php artisan storage:link` links `storage/app/public` to `public/storage` so uploaded/converted images are publicly accessible.
+
+    ```bash
+    php artisan migrate --seed
+    php artisan storage:link
+    ```
+    - `php artisan migrate --seed` creates the database tables and populates initial categories and sample data.
+    - `php artisan storage:link` links `storage/app/public` to `public/storage` so uploaded/converted images are publicly accessible.
 
 5. **Run the Application (Backend & Frontend)**
    Start the Laravel development server in one terminal:
-   ```bash
-   php artisan serve
-   ```
-   And start the frontend asset/development server in a second terminal:
-   ```bash
-   npm run dev
-   ```
-   Once both are running, open the `APP_URL` shown in your terminal (typically `http://127.0.0.1:8000`).
+    ```bash
+    php artisan serve
+    ```
+    And start the frontend asset/development server in a second terminal:
+    ```bash
+    npm run dev
+    ```
+    Once both are running, open the `APP_URL` shown in your terminal (typically `http://127.0.0.1:8000`).
 
 ---
 
@@ -128,6 +140,7 @@ composer ci:check
 ```
 
 This command runs all checks sequentially:
+
 1. **Frontend Formatting & Lint**: `npm run check` (`vp check`)
 2. **TypeScript Type Check**: `npm run types:check` (`tsc --noEmit`)
 3. **PHP Code Style**: `pint --parallel --test`
