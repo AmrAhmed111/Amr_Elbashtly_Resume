@@ -40,13 +40,13 @@ A production-minded full-stack portfolio and project management web application 
 
 ## 🧱 Tech Stack
 
-| Layer                 | Technologies & Tools                                                    |
-| :-------------------- | :---------------------------------------------------------------------- |
-| **Backend**           | PHP, Laravel, Eloquent ORM, Form Requests, Database Transactions        |
-| **Frontend**          | Inertia.js, React (JSX), JavaScript, Tailwind CSS                       |
-| **Media & Storage**   | Custom `NativeWebpConverter`, Laravel Filesystem (`public` disk)        |
-| **Database**          | Relational Database, Migrations, Seeders, Model Factories               |
-| **Code Quality & QA** | Composer, npm, `vp check`, Laravel Pint, PHPStan, `php artisan test`    |
+| Layer                 | Technologies & Tools                                                 |
+| :-------------------- | :------------------------------------------------------------------- |
+| **Backend**           | PHP, Laravel, Eloquent ORM, Form Requests, Database Transactions     |
+| **Frontend**          | Inertia.js, React (JSX), JavaScript, Tailwind CSS                    |
+| **Media & Storage**   | Custom `NativeWebpConverter`, Laravel Filesystem (`public` disk)     |
+| **Database**          | Relational Database, Migrations, Seeders, Model Factories            |
+| **Code Quality & QA** | Composer, npm, `vp check`, Laravel Pint, PHPStan, `php artisan test` |
 
 ---
 
@@ -124,19 +124,19 @@ Make sure you have the following installed before starting:
 
 5. **Run the Application (Backend & Frontend)**
 
-   Start the Laravel development server in one terminal:
+    Start the Laravel development server in one terminal:
 
     ```bash
     php artisan serve
     ```
 
-   And start the frontend asset/development server in a second terminal:
+    And start the frontend asset/development server in a second terminal:
 
     ```bash
     npm run dev
     ```
 
-   Once both are running, open the `APP_URL` shown in your terminal (typically `http://127.0.0.1:8000`).
+    Once both are running, open the `APP_URL` shown in your terminal (typically `http://127.0.0.1:8000`).
 
 ---
 
