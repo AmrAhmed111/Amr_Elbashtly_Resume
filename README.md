@@ -3,12 +3,12 @@
 [![Live Demo](https://img.shields.io/badge/Live_Demo-Visit_Website-0EA5E9?style=for-the-badge&logo=googlechrome&logoColor=white)](https://elbashtly.com)
 [![Laravel](https://img.shields.io/badge/Laravel-Full--Stack-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)](https://laravel.com)
 [![Inertia.js](https://img.shields.io/badge/Inertia.js-SPA%20Bridge-9553E9?style=for-the-badge)](https://inertiajs.com)
-[![TypeScript](https://img.shields.io/badge/TypeScript-Strict%20Types-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
+[![React](https://img.shields.io/badge/React-JSX-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-UI%20Styling-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![PHPStan](https://img.shields.io/badge/PHPStan-Static%20Analysis-4F5D95?style=for-the-badge)](https://phpstan.org)
 [![License: MIT](https://img.shields.io/badge/License-MIT-22C55E?style=for-the-badge)](./LICENSE)
 
-A production-minded full-stack portfolio and project management web application engineered with **Laravel**, **Inertia.js**, **TypeScript**, and **Tailwind CSS**. The platform pairs a public-facing portfolio and interactive media showcase with a protected management workspace for maintaining projects, categories, and visual assets cleanly and reliably.
+A production-minded full-stack portfolio and project management web application engineered with **Laravel**, **Inertia.js**, **React (JSX)**, and **Tailwind CSS**. The platform pairs a public-facing portfolio and interactive media showcase with a protected management workspace for maintaining projects, categories, and visual assets cleanly and reliably.
 
 🔗 **Live Website:** [https://elbashtly.com](https://elbashtly.com)
 
@@ -34,19 +34,19 @@ A production-minded full-stack portfolio and project management web application 
 
 ### 🛡️ Engineering Quality & CI Pipeline
 
-- **Enforced Code Standards**: Every commit and pull request can be verified end-to-end using `composer ci:check`, combining frontend formatting/linting, TypeScript strict type checking, Laravel Pint style rules, PHPStan static analysis, and automated test suites.
+- **Enforced Code Standards**: Every commit and pull request can be verified end-to-end using `composer ci:check`, combining frontend formatting/linting, Laravel Pint style rules, PHPStan static analysis, and automated test suites.
 
 ---
 
 ## 🧱 Tech Stack
 
-| Layer                 | Technologies & Tools                                                                 |
-| :-------------------- | :----------------------------------------------------------------------------------- |
-| **Backend**           | PHP, Laravel, Eloquent ORM, Form Requests, Database Transactions                     |
-| **Frontend**          | Inertia.js, TypeScript, Tailwind CSS                                                 |
-| **Media & Storage**   | Custom `NativeWebpConverter`, Laravel Filesystem (`public` disk)                     |
-| **Database**          | Relational Database, Migrations, Seeders, Model Factories                            |
-| **Code Quality & QA** | Composer, npm, `vp check`, `tsc --noEmit`, Laravel Pint, PHPStan, `php artisan test` |
+| Layer                 | Technologies & Tools                                                    |
+| :-------------------- | :---------------------------------------------------------------------- |
+| **Backend**           | PHP, Laravel, Eloquent ORM, Form Requests, Database Transactions        |
+| **Frontend**          | Inertia.js, React (JSX), JavaScript, Tailwind CSS                       |
+| **Media & Storage**   | Custom `NativeWebpConverter`, Laravel Filesystem (`public` disk)        |
+| **Database**          | Relational Database, Migrations, Seeders, Model Factories               |
+| **Code Quality & QA** | Composer, npm, `vp check`, Laravel Pint, PHPStan, `php artisan test`    |
 
 ---
 
@@ -91,7 +91,7 @@ Make sure you have the following installed before starting:
 
     ```bash
     git clone [https://github.com/AmrAhmed111/Amr_Elbashtly_Resume.git](https://github.com/AmrAhmed111/Amr_Elbashtly_Resume.git)
-    cd REPO_NAME
+    cd Amr_Elbashtly_Resume
     ```
 
     _(Alternatively, download the ZIP archive from GitHub, extract it, and open your terminal inside the project folder.)_
@@ -118,19 +118,25 @@ Make sure you have the following installed before starting:
     php artisan migrate --seed
     php artisan storage:link
     ```
-    - `php artisan migrate --seed` creates the database tables and populates initial categories and sample data.
-    - `php artisan storage:link` links `storage/app/public` to `public/storage` so uploaded/converted images are publicly accessible.
+
+- `php artisan migrate --seed` creates the database tables and populates initial categories and sample data.
+- `php artisan storage:link` links `storage/app/public` to `public/storage` so uploaded/converted images are publicly accessible.
 
 5. **Run the Application (Backend & Frontend)**
+
    Start the Laravel development server in one terminal:
+
     ```bash
     php artisan serve
     ```
-    And start the frontend asset/development server in a second terminal:
+
+   And start the frontend asset/development server in a second terminal:
+
     ```bash
     npm run dev
     ```
-    Once both are running, open the `APP_URL` shown in your terminal (typically `http://127.0.0.1:8000`).
+
+   Once both are running, open the `APP_URL` shown in your terminal (typically `http://127.0.0.1:8000`).
 
 ---
 
@@ -145,10 +151,9 @@ composer ci:check
 This command runs all checks sequentially:
 
 1. **Frontend Formatting & Lint**: `npm run check` (`vp check`)
-2. **TypeScript Type Check**: `npm run types:check` (`tsc --noEmit`)
-3. **PHP Code Style**: `pint --parallel --test`
-4. **PHP Static Analysis**: `phpstan analyse`
-5. **Automated Tests**: `php artisan test`
+2. **PHP Code Style**: `pint --parallel --test`
+3. **PHP Static Analysis**: `phpstan analyse`
+4. **Automated Tests**: `php artisan test`
 
 ---
 
