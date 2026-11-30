@@ -3,26 +3,28 @@
 namespace Database\Factories;
 
 use App\Models\Category;
-use App\Models\Model;
 use App\Models\Project;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<Model>
+ * @extends Factory<Project>
  */
 class ProjectFactory extends Factory
 {
+    /**
+     * @var class-string<Project>
+     */
+    protected $model = Project::class;
+
     /**
      * Define the model's default state.
      *
      * @return array<string, mixed>
      */
-    protected $model = Project::class;
-
     public function definition(): array
     {
         return [
-            'category_id' => Category::inRandomOrder()->first()?->id ?? Category::factory(),
+            'category_id' => (Category::query()->inRandomOrder()->first() ?? Category::factory()->create())->id,
             'title' => $this->faker->sentence(3),
             'description' => $this->faker->paragraph(4),
             'skills' => [

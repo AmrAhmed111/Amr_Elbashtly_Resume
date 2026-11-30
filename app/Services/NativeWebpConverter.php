@@ -37,11 +37,11 @@ class NativeWebpConverter
         $origHeight = imagesy($srcImage);
 
         if ($origWidth > $maxWidth) {
-            $targetWidth = $maxWidth;
-            $targetHeight = (int) round(($origHeight / $origWidth) * $targetWidth);
+            $targetWidth = max(1, $maxWidth);
+            $targetHeight = max(1, (int) round(($origHeight / $origWidth) * $targetWidth));
         } else {
-            $targetWidth = $origWidth;
-            $targetHeight = $origHeight;
+            $targetWidth = max(1, $origWidth);
+            $targetHeight = max(1, $origHeight);
         }
 
         $canvas = imagecreatetruecolor($targetWidth, $targetHeight);
@@ -49,6 +49,13 @@ class NativeWebpConverter
         imagealphablending($canvas, false);
         imagesavealpha($canvas, true);
         $transparent = imagecolorallocatealpha($canvas, 0, 0, 0, 127);
+        if ($transparent === false) {
+            imagedestroy($srcImage);
+            imagedestroy($canvas);
+
+            throw new \RuntimeException('Failed to allocate transparent color.');
+        }
+
         imagefilledrectangle($canvas, 0, 0, $targetWidth, $targetHeight, $transparent);
 
         imagecopyresampled(

@@ -7,6 +7,7 @@ use App\Http\Requests\Dashboard\StoreProjectRequest;
 use App\Http\Requests\Dashboard\UpdateProjectRequest;
 use App\Models\Category;
 use App\Models\Project;
+use App\Models\ProjectImage;
 use App\Services\NativeWebpConverter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -47,8 +48,9 @@ class ManageProjectController extends Controller
             ->withQueryString();
 
         $paginator->getCollection()->transform(function (Project $project) {
+            /** @var ProjectImage|null $primary */
             $primary = $project->images->firstWhere('is_primary', true) ?? $project->images->first();
-            $project->thumbnail = $primary?->image_path;
+            $project->setAttribute('thumbnail', $primary->image_path ?? null);
 
             return $project;
         });
@@ -159,8 +161,14 @@ class ManageProjectController extends Controller
                     'skills' => $validated['skills'] ?? [],
                 ]);
 
-                $removeIds = collect($validated['remove_image_ids'] ?? [])
-                    ->map(fn ($id) => (int) $id)
+                /** @var list<int|string> $rawRemoveIds */
+                $rawRemoveIds = is_array($validated['remove_image_ids'] ?? null)
+                    ? $validated['remove_image_ids']
+                    : [];
+
+                /** @var Collection<int, int> $removeIds */
+                $removeIds = collect($rawRemoveIds)
+                    ->map(fn ($id): int => (int) $id)
                     ->unique()
                     ->values();
 
@@ -168,6 +176,7 @@ class ManageProjectController extends Controller
                     $imagesToRemove = $project->images->whereIn('id', $removeIds);
 
                     foreach ($imagesToRemove as $img) {
+                        /** @var ProjectImage $img */
                         $clean = ltrim(str_replace(['\\', '/storage/'], ['/', ''], trim((string) $img->image_path)), '/');
                         if ($clean !== '' && ! str_contains($clean, '..') && ! Str::startsWith($clean, ['http://', 'https://'])) {
                             $pathsToDeleteAfterCommit[] = $clean;
@@ -209,8 +218,11 @@ class ManageProjectController extends Controller
                     } elseif ($newThumbIndex !== null && isset($createdImages[$newThumbIndex])) {
                         $createdImages[$newThumbIndex]->update(['is_primary' => true]);
                     } else {
+                        /** @var ProjectImage|null $existingPrimary */
                         $existingPrimary = $remainingImages->firstWhere('is_primary', true) ?? $remainingImages->first();
-                        $existingPrimary?->update(['is_primary' => true]);
+                        if ($existingPrimary !== null) {
+                            $existingPrimary->update(['is_primary' => true]);
+                        }
                     }
                 }
             });
@@ -233,18 +245,34 @@ class ManageProjectController extends Controller
         return redirect()->route('manage_projects.index');
     }
 
+    /**
+     * @param  Collection<int, Project>  $projects
+     * @return array<int, string>
+     */
     private function collectProjectImagePaths(Collection $projects): array
     {
-        return $projects
-            ->flatMap(function (Project $project) {
-                return collect($project->images ?? [])
-                    ->pluck('image_path')
-                    ->push($project->thumbnail ?? null);
-            })
-            ->filter(fn ($path) => is_string($path) && trim($path) !== '')
-            ->reject(fn (string $path) => Str::startsWith(trim($path), ['http://', 'https://']))
+        /** @var Collection<int, mixed> $rawPaths */
+        $rawPaths = $projects->flatMap(function (Project $project): array {
+            $paths = [];
+
+            foreach ($project->images as $image) {
+                $paths[] = $image->image_path;
+            }
+
+            $thumbnail = $project->getAttribute('thumbnail');
+            if ($thumbnail !== null) {
+                $paths[] = $thumbnail;
+            }
+
+            return $paths;
+        });
+
+        return $rawPaths
+            ->filter(fn ($path): bool => is_string($path) && trim($path) !== '')
+            ->map(fn ($path): string => trim((string) $path))
+            ->reject(fn (string $path): bool => Str::startsWith($path, ['http://', 'https://']))
             ->map(function (string $path): ?string {
-                $clean = ltrim(str_replace(['\\', '/storage/'], ['/', ''], trim($path)), '/');
+                $clean = ltrim(str_replace(['\\', '/storage/'], ['/', ''], $path), '/');
 
                 if ($clean === '' || str_contains($clean, '..')) {
                     return null;
@@ -252,9 +280,9 @@ class ManageProjectController extends Controller
 
                 return $clean;
             })
-            ->filter()
-            ->unique()
+            ->filter(fn (?string $path): bool => $path !== null)
             ->values()
+            ->unique()
             ->all();
     }
 

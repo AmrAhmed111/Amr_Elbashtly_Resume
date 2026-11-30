@@ -5,7 +5,6 @@ namespace Database\Seeders;
 use App\Models\Category;
 use App\Models\Project;
 use App\Models\ProjectImage;
-use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Str;
@@ -19,13 +18,6 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
-
-        // User::factory()->create([
-        //     'name' => 'Test User',
-        //     'email' => 'test@example.com',
-        // ]);
-
         $categories = ['Frontend', 'Backend', 'Fullstack', 'Tutorial'];
         foreach ($categories as $catName) {
             Category::firstOrCreate(
@@ -36,14 +28,13 @@ class DatabaseSeeder extends Seeder
                         'Frontend' => 'fas fa-laptop-code',
                         'Backend' => 'fas fa-server',
                         'Fullstack' => 'fas fa-cubes',
-                        'Tutorial' => 'fas fa-graduation-cap',
-                        default => 'fas fa-folder',
+                        default => 'fas fa-graduation-cap',
                     },
                 ]
             );
         }
 
-        Project::factory(6)->create()->each(function ($project) {
+        Project::factory(6)->create()->each(function (Project $project): void {
             for ($i = 0; $i < 3; $i++) {
                 ProjectImage::create([
                     'project_id' => $project->id,

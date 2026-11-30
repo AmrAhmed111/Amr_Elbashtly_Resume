@@ -5,12 +5,14 @@ namespace App\Http\Controllers\Design;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Project;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Inertia\Response;
 
 class ProjectController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request): Response|RedirectResponse
     {
         if (Project::count() === 0) {
             return redirect()->route('home');

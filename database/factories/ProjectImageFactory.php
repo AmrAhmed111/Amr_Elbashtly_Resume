@@ -2,11 +2,12 @@
 
 namespace Database\Factories;
 
-use App\Models\Model;
+use App\Models\Project;
+use App\Models\ProjectImage;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
- * @extends Factory<Model>
+ * @extends Factory<ProjectImage>
  */
 class ProjectImageFactory extends Factory
 {

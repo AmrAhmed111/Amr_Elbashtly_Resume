@@ -37,11 +37,16 @@ Route::get('/projects/{project}/gallery/{image}', function (Project $project, Pr
         return '/storage/'.$normalized;
     };
 
-    $imageUrl = $resolveUrl($image->image_path);
+    /** @var string|null $rawImagePath */
+    $rawImagePath = $image->image_path;
+    $imageUrl = $resolveUrl($rawImagePath);
     abort_if(! $imageUrl, 404);
 
+    /** @var ProjectImage|null $primaryImage */
     $primaryImage = $project->images->firstWhere('is_primary', true) ?? $project->images->first();
-    $faviconUrl = $resolveUrl($project->favicon ?? $primaryImage?->image_path ?? $image->image_path);
+    /** @var string|null $faviconCandidate */
+    $faviconCandidate = $project->getAttribute('favicon') ?? ($primaryImage->image_path ?? $rawImagePath);
+    $faviconUrl = $resolveUrl($faviconCandidate);
 
     $filename = basename(parse_url($imageUrl, PHP_URL_PATH) ?: 'project-image.webp');
     $title = e($project->title);

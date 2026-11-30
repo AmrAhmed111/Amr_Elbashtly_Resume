@@ -59,6 +59,9 @@ class StoreProjectRequest extends FormRequest
         }
     }
 
+    /**
+     * @return array<int, string|Closure>
+     */
     private function safeHttpUrlRules(string $label): array
     {
         return [
@@ -123,6 +126,9 @@ class StoreProjectRequest extends FormRequest
         ];
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function messages(): array
     {
         return [

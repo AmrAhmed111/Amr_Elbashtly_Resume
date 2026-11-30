@@ -2,11 +2,13 @@
 
 namespace App\Http\Requests\Dashboard;
 
+use App\Models\Project;
 use App\Models\ProjectImage;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class UpdateProjectRequest extends FormRequest
 {
@@ -74,6 +76,9 @@ class UpdateProjectRequest extends FormRequest
         }
     }
 
+    /**
+     * @return array<int, string|Closure>
+     */
     private function safeHttpUrlRules(string $label): array
     {
         return [
@@ -123,7 +128,9 @@ class UpdateProjectRequest extends FormRequest
     public function rules(): array
     {
         $project = $this->route('project');
-        $projectId = is_object($project) ? $project->id : $project;
+        $projectId = $project instanceof Project
+            ? $project->id
+            : (is_object($project) && property_exists($project, 'id') ? $project->id : $project);
 
         $ownedImageRule = Rule::exists('project_images', 'id');
         if ($projectId) {
@@ -149,11 +156,14 @@ class UpdateProjectRequest extends FormRequest
         ];
     }
 
-    public function withValidator($validator): void
+    public function withValidator(Validator $validator): void
     {
-        $validator->after(function ($validator) {
+        $validator->after(function (Validator $validator): void {
             $project = $this->route('project');
-            $projectId = is_object($project) ? $project->id : ($project ?? $this->input('project_id'));
+            $routeProjectId = $project instanceof Project
+                ? $project->id
+                : (is_object($project) && property_exists($project, 'id') ? $project->id : $project);
+            $projectId = $routeProjectId ?? $this->input('project_id');
 
             $existingCount = 0;
             if ($projectId) {
@@ -171,6 +181,9 @@ class UpdateProjectRequest extends FormRequest
         });
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function messages(): array
     {
         return [
