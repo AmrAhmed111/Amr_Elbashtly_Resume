@@ -6,11 +6,38 @@ if (typeof window !== 'undefined') {
     window.flasher = flasher;
 }
 
+const renderedSignatures = new Set();
+let isPopStateNav = false;
+
+if (typeof window !== 'undefined') {
+    window.addEventListener('popstate', () => {
+        isPopStateNav = true;
+    });
+}
+
+function getMessagesSignature(messages) {
+    try {
+        return JSON.stringify(messages);
+    } catch {
+        return null;
+    }
+}
+
 export default function FlasherNotifications() {
     const { messages } = usePage().props;
 
     useEffect(() => {
         if (!messages) return;
+
+        if (isPopStateNav) {
+            isPopStateNav = false;
+            return;
+        }
+
+        const signature = getMessagesSignature(messages);
+        if (signature && renderedSignatures.has(signature)) {
+            return;
+        }
 
         let isCancelled = false;
 
@@ -57,6 +84,9 @@ export default function FlasherNotifications() {
             );
 
             if (!isCancelled) {
+                if (signature) {
+                    renderedSignatures.add(signature);
+                }
                 void flasher.render(messages);
             }
         };
