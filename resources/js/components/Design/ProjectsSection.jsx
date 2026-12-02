@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Link } from '@inertiajs/react';
 import { sanitizeSkillColor } from '../Dashboard/Projects/ProjectSkillsCell';
 
@@ -109,10 +109,24 @@ function resolveImageUrl(path) {
 export default function ProjectsSection({ projects }) {
     const [selectedProject, setSelectedProject] = useState(null);
     const [skillsModalProject, setSkillsModalProject] = useState(null);
+    const [activeImageIndex, setActiveImageIndex] = useState(0);
     const [failedCards, setFailedCards] = useState({});
     const [failedGallery, setFailedGallery] = useState({});
 
+    const touchStartXRef = useRef(null);
+
     const isAnyModalOpen = Boolean(selectedProject || skillsModalProject);
+
+    const modalImages = Array.isArray(selectedProject?.images)
+        ? selectedProject.images
+        : [];
+    const totalModalImages = modalImages.length;
+    const safeImageIndex =
+        totalModalImages > 0
+            ? Math.min(Math.max(activeImageIndex, 0), totalModalImages - 1)
+            : 0;
+    const currentSlide =
+        totalModalImages > 0 ? modalImages[safeImageIndex] : null;
 
     useEffect(() => {
         if (!isAnyModalOpen) {
@@ -131,13 +145,94 @@ export default function ProjectsSection({ projects }) {
         };
     }, [isAnyModalOpen]);
 
+    useEffect(() => {
+        if (!selectedProject || totalModalImages <= 1) return;
+
+        const handleKeyDown = (e) => {
+            const tag = e.target?.tagName?.toLowerCase();
+            if (
+                tag === 'input' ||
+                tag === 'textarea' ||
+                tag === 'select' ||
+                e.target?.isContentEditable
+            ) {
+                return;
+            }
+
+            if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                setActiveImageIndex((prev) =>
+                    prev <= 0 ? totalModalImages - 1 : prev - 1,
+                );
+            } else if (e.key === 'ArrowRight') {
+                e.preventDefault();
+                setActiveImageIndex((prev) =>
+                    prev >= totalModalImages - 1 ? 0 : prev + 1,
+                );
+            }
+        };
+
+        window.addEventListener('keydown', handleKeyDown);
+        return () => window.removeEventListener('keydown', handleKeyDown);
+    }, [selectedProject, totalModalImages]);
+
     const openProjectModal = (project) => {
+        const imgs = Array.isArray(project?.images) ? project.images : [];
+        const primaryIdx = imgs.findIndex((img) => Boolean(img.is_primary));
         setSkillsModalProject(null);
+        setActiveImageIndex(primaryIdx >= 0 ? primaryIdx : 0);
         setSelectedProject(project);
     };
 
     const closeProjectModal = () => {
         setSelectedProject(null);
+        setActiveImageIndex(0);
+    };
+
+    const handlePrevImage = (e) => {
+        e?.stopPropagation();
+        if (totalModalImages <= 1) return;
+        setActiveImageIndex((prev) =>
+            prev <= 0 ? totalModalImages - 1 : prev - 1,
+        );
+    };
+
+    const handleNextImage = (e) => {
+        e?.stopPropagation();
+        if (totalModalImages <= 1) return;
+        setActiveImageIndex((prev) =>
+            prev >= totalModalImages - 1 ? 0 : prev + 1,
+        );
+    };
+
+    const handleSlideTouchStart = (e) => {
+        if (e.touches && e.touches.length === 1) {
+            touchStartXRef.current = e.touches[0].clientX;
+        }
+    };
+
+    const handleSlideTouchEnd = (e) => {
+        if (touchStartXRef.current === null || totalModalImages <= 1) return;
+        const endX = e.changedTouches?.[0]?.clientX;
+        if (typeof endX !== 'number') {
+            touchStartXRef.current = null;
+            return;
+        }
+
+        const deltaX = endX - touchStartXRef.current;
+        touchStartXRef.current = null;
+
+        if (Math.abs(deltaX) > 45) {
+            if (deltaX > 0) {
+                setActiveImageIndex((prev) =>
+                    prev <= 0 ? totalModalImages - 1 : prev - 1,
+                );
+            } else {
+                setActiveImageIndex((prev) =>
+                    prev >= totalModalImages - 1 ? 0 : prev + 1,
+                );
+            }
+        }
     };
 
     const openSkillsModal = (project) => {
@@ -172,6 +267,21 @@ export default function ProjectsSection({ projects }) {
     const modalSkillsList = Array.isArray(skillsModalProject?.skills)
         ? skillsModalProject.skills
         : [];
+
+    const activeImgSrc = currentSlide
+        ? resolveImageUrl(currentSlide.image_path)
+        : null;
+    const activePreviewUrl =
+        currentSlide && selectedProject
+            ? currentSlide.id
+                ? `/projects/${selectedProject.id}/gallery/${currentSlide.id}`
+                : activeImgSrc
+            : null;
+    const activeSlideKey = currentSlide
+        ? `${selectedProject?.id}-${currentSlide.id ?? safeImageIndex}`
+        : '';
+    const showActiveSlideFallback =
+        !activeImgSrc || !!(activeSlideKey && failedGallery[activeSlideKey]);
 
     return (
         <>
@@ -275,7 +385,6 @@ export default function ProjectsSection({ projects }) {
                                                             </span>
                                                         </div>
                                                     )}
-
                                                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-darkbg via-darkbg/30 to-transparent opacity-80"></div>
 
                                                     {/* Category with Dynamic Color */}
@@ -430,36 +539,43 @@ export default function ProjectsSection({ projects }) {
             {skillsModalProject && (
                 <div
                     onClick={closeSkillsModal}
-                    className="fixed inset-0 z-[9999] flex cursor-pointer items-center justify-center overflow-hidden overscroll-contain bg-slate-950/60 p-4 backdrop-blur-md sm:p-6 dark:bg-black/80"
+                    className="fixed inset-0 z-[9999] flex cursor-pointer items-end justify-center overflow-hidden overscroll-contain bg-slate-950/60 p-2.5 backdrop-blur-md sm:items-center sm:p-6 dark:bg-black/80"
                 >
                     <div
                         onClick={(e) => e.stopPropagation()}
-                        className="relative my-auto max-h-[85vh] w-full max-w-lg cursor-default overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-5 text-slate-900 shadow-2xl sm:rounded-3xl sm:p-8 dark:border-white/15 dark:bg-slate-900 dark:text-white"
+                        className="relative flex max-h-[86dvh] w-full max-w-lg cursor-default flex-col overflow-hidden rounded-t-3xl rounded-b-none border border-slate-200 bg-white text-slate-900 shadow-2xl sm:my-auto sm:max-h-[85vh] sm:rounded-t-3xl sm:rounded-b-none dark:border-white/15 dark:bg-slate-900 dark:text-white"
                     >
-                        <button
-                            onClick={closeSkillsModal}
-                            aria-label="Close skills modal"
-                            className="absolute top-4 right-4 z-20 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-slate-100 text-slate-700 shadow-md transition-colors hover:bg-slate-200 sm:top-5 sm:right-5 sm:h-10 sm:w-10 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700"
-                        >
-                            <i className="fas fa-times"></i>
-                        </button>
+                        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-slate-200/80 px-5 pt-5 pb-4 sm:px-8 sm:pt-7 sm:pb-5 dark:border-slate-800">
+                            <div className="min-w-0">
+                                <h3 className="truncate text-lg font-extrabold text-slate-900 sm:text-2xl dark:text-white">
+                                    {skillsModalProject.title}
+                                </h3>
+                                <p className="mt-1 text-[11px] font-bold tracking-wider text-dodger-600 uppercase dark:text-dodger-400">
+                                    All Skills / Technologies (
+                                    {modalSkillsList.length})
+                                </p>
+                            </div>
 
-                        <h3 className="pr-11 text-lg font-extrabold text-slate-900 sm:pr-12 sm:text-2xl dark:text-white">
-                            {skillsModalProject.title}
-                        </h3>
-                        <p className="mt-1 mb-5 text-[11px] font-bold tracking-wider text-dodger-600 uppercase dark:text-dodger-400">
-                            All Skills / Technologies ({modalSkillsList.length})
-                        </p>
+                            <button
+                                onClick={closeSkillsModal}
+                                aria-label="Close skills modal"
+                                className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-slate-100 text-slate-700 shadow-xs transition-colors hover:bg-slate-200 sm:h-10 sm:w-10 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700"
+                            >
+                                <i className="fas fa-times"></i>
+                            </button>
+                        </div>
 
-                        <div className="flex flex-wrap gap-2">
-                            {modalSkillsList.map((skill, idx) => (
-                                <span
-                                    key={idx}
-                                    className={`rounded-lg px-3 py-1 text-xs font-bold ${sanitizeSkillColor(skill.color)}`}
-                                >
-                                    {skill.name}
-                                </span>
-                            ))}
+                        <div className="modal-scrollbar flex-1 overflow-y-auto overscroll-contain px-5 pt-5 pb-7 sm:px-8 sm:pt-6 sm:pb-8">
+                            <div className="flex flex-wrap gap-2">
+                                {modalSkillsList.map((skill, idx) => (
+                                    <span
+                                        key={idx}
+                                        className={`rounded-lg px-3 py-1.5 text-xs font-bold ${sanitizeSkillColor(skill.color)}`}
+                                    >
+                                        {skill.name}
+                                    </span>
+                                ))}
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -469,123 +585,172 @@ export default function ProjectsSection({ projects }) {
             {selectedProject && (
                 <div
                     onClick={closeProjectModal}
-                    className="fixed inset-0 z-[9999] flex cursor-pointer items-center justify-center overflow-hidden overscroll-contain bg-slate-950/60 p-4 backdrop-blur-md sm:p-6 dark:bg-black/80"
+                    className="fixed inset-0 z-[9999] flex cursor-pointer items-end justify-center overflow-hidden overscroll-contain bg-slate-950/60 p-2.5 backdrop-blur-md sm:items-center sm:p-6 dark:bg-black/80"
                 >
                     <div
                         onClick={(e) => e.stopPropagation()}
-                        className="relative my-auto max-h-[90vh] w-full max-w-6xl cursor-default overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-5 text-slate-900 shadow-2xl sm:rounded-3xl sm:p-10 dark:border-white/15 dark:bg-slate-900 dark:text-white"
+                        className="relative flex max-h-[90dvh] w-full max-w-6xl cursor-default flex-col overflow-hidden rounded-t-3xl rounded-b-none border border-slate-200 bg-white text-slate-900 shadow-2xl sm:my-auto sm:max-h-[90vh] sm:rounded-t-3xl sm:rounded-b-none dark:border-white/15 dark:bg-slate-900 dark:text-white"
                     >
-                        <button
-                            onClick={closeProjectModal}
-                            aria-label="Close modal"
-                            className="absolute top-4 right-4 z-20 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-slate-100 text-slate-700 shadow-md transition-colors hover:bg-slate-200 sm:top-5 sm:right-5 sm:h-10 sm:w-10 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700"
-                        >
-                            <i className="fas fa-times"></i>
-                        </button>
+                        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-slate-200/80 px-5 pt-5 pb-4 sm:px-10 sm:pt-7 sm:pb-5 dark:border-slate-800">
+                            <div className="min-w-0">
+                                <span className="block truncate text-[11px] font-bold tracking-wider text-dodger-600 uppercase dark:text-dodger-400">
+                                    {selectedProject.sub_title}
+                                </span>
+                                <h3 className="mt-1 text-lg leading-snug font-extrabold text-slate-900 sm:text-3xl dark:text-white">
+                                    {selectedProject.title}
+                                </h3>
+                            </div>
 
-                        <span className="block pr-11 text-[11px] font-bold tracking-wider text-dodger-600 uppercase sm:pr-12 dark:text-dodger-400">
-                            {selectedProject.sub_title}
-                        </span>
-                        <h3 className="mt-1 mb-4 pr-11 text-xl leading-snug font-extrabold text-slate-900 sm:pr-12 sm:text-3xl dark:text-white">
-                            {selectedProject.title}
-                        </h3>
-                        <div className="mb-6">
-                            {renderFormattedDescription(
-                                selectedProject.description,
-                            )}
+                            <button
+                                onClick={closeProjectModal}
+                                aria-label="Close modal"
+                                className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-slate-100 text-slate-700 shadow-xs transition-colors hover:bg-slate-200 sm:h-10 sm:w-10 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700"
+                            >
+                                <i className="fas fa-times"></i>
+                            </button>
                         </div>
 
-                        {selectedProject.images &&
-                            selectedProject.images.length > 0 && (
+                        <div className="modal-scrollbar flex-1 overflow-y-auto overscroll-contain px-5 pt-5 pb-7 sm:px-10 sm:pt-7 sm:pb-9">
+                            <div className="mb-6">
+                                {renderFormattedDescription(
+                                    selectedProject.description,
+                                )}
+                            </div>
+
+                            {totalModalImages > 0 && (
                                 <div className="mt-6 space-y-3 border-t border-slate-200 pt-5 sm:pt-6 dark:border-slate-800">
-                                    <h4 className="text-[11px] font-bold tracking-wider text-violet-600 uppercase sm:text-xs dark:text-violet-400">
-                                        Project Gallery (Click image to open in
-                                        new tab):
-                                    </h4>
-                                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4">
-                                        {selectedProject.images.map(
-                                            (img, idx) => {
-                                                const galleryImgSrc =
-                                                    resolveImageUrl(
-                                                        img.image_path,
-                                                    );
-                                                const previewUrl = img.id
-                                                    ? `/projects/${selectedProject.id}/gallery/${img.id}`
-                                                    : galleryImgSrc;
-                                                const galleryKey = `${selectedProject.id}-${img.id ?? idx}`;
-                                                const showGalleryFallback =
-                                                    !galleryImgSrc ||
-                                                    !!failedGallery[galleryKey];
+                                    <div className="flex items-center justify-between gap-2">
+                                        <div className="flex items-center gap-2">
+                                            <h4 className="text-[11px] font-bold tracking-wider text-violet-600 uppercase sm:text-xs dark:text-violet-400">
+                                                Project Gallery
+                                            </h4>
+                                            {totalModalImages > 1 && (
+                                                <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                                                    {safeImageIndex + 1} /{' '}
+                                                    {totalModalImages}
+                                                </span>
+                                            )}
+                                            {currentSlide?.is_primary && (
+                                                <span className="rounded-md bg-dodger-500/15 px-2 py-0.5 text-[10px] font-bold text-dodger-600 dark:text-dodger-400">
+                                                    Thumbnail
+                                                </span>
+                                            )}
+                                        </div>
 
-                                                return (
-                                                    <a
-                                                        key={galleryKey}
-                                                        href={previewUrl || '#'}
-                                                        target={
-                                                            previewUrl
-                                                                ? '_blank'
-                                                                : undefined
-                                                        }
-                                                        rel={
-                                                            previewUrl
-                                                                ? 'noopener noreferrer'
-                                                                : undefined
-                                                        }
-                                                        title={
-                                                            selectedProject.title
-                                                        }
-                                                        className="group relative block flex h-28 cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-100 shadow-md sm:h-32 sm:rounded-2xl dark:border-white/10 dark:bg-slate-800"
-                                                    >
-                                                        {!showGalleryFallback ? (
-                                                            <img
-                                                                src={
-                                                                    galleryImgSrc
-                                                                }
-                                                                alt={`${selectedProject.title} - Gallery Image ${idx + 1}`}
-                                                                title={
-                                                                    selectedProject.title
-                                                                }
-                                                                loading="lazy"
-                                                                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-110"
-                                                                onError={() => {
-                                                                    setFailedGallery(
-                                                                        (
-                                                                            prev,
-                                                                        ) => ({
-                                                                            ...prev,
-                                                                            [galleryKey]: true,
-                                                                        }),
-                                                                    );
-                                                                }}
-                                                            />
-                                                        ) : (
-                                                            <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-100 text-slate-500 dark:bg-slate-900 dark:text-slate-400">
-                                                                <i className="fas fa-file-image mb-1 text-lg text-dodger-500 dark:text-dodger-400"></i>
-                                                                <span className="text-[9px]">
-                                                                    Missing
-                                                                </span>
-                                                            </div>
-                                                        )}
-
-                                                        {img.is_primary && (
-                                                            <span className="absolute top-2 left-2 z-10 rounded-md bg-dodger-500/90 px-2 py-0.5 text-[9px] font-bold text-white">
-                                                                Thumbnail
-                                                            </span>
-                                                        )}
-
-                                                        <div className="absolute inset-0 flex items-center justify-center gap-1 bg-black/40 text-xs text-white opacity-0 transition-opacity group-hover:opacity-100">
-                                                            <i className="fas fa-external-link-alt text-xs"></i>
-                                                            <span className="text-[10px] font-bold">
-                                                                Open
-                                                            </span>
-                                                        </div>
-                                                    </a>
-                                                );
-                                            },
+                                        {activePreviewUrl && (
+                                            <a
+                                                href={activePreviewUrl}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-slate-100 px-3 py-1.5 text-[11px] font-bold text-slate-700 transition-colors hover:bg-dodger-500 hover:text-white dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-dodger-500 dark:hover:text-white"
+                                            >
+                                                <i className="fas fa-external-link-alt text-[10px]"></i>
+                                                <span>Open in New Tab</span>
+                                            </a>
                                         )}
                                     </div>
+
+                                    <div
+                                        onTouchStart={handleSlideTouchStart}
+                                        onTouchEnd={handleSlideTouchEnd}
+                                        className="relative flex h-56 w-full items-center justify-center overflow-hidden rounded-2xl border border-slate-200/90 bg-slate-50/80 p-3 sm:h-64 sm:p-5 md:h-72 dark:border-white/10 dark:bg-slate-950/75"
+                                    >
+                                        {!showActiveSlideFallback ? (
+                                            <a
+                                                href={activePreviewUrl || '#'}
+                                                target={
+                                                    activePreviewUrl
+                                                        ? '_blank'
+                                                        : undefined
+                                                }
+                                                rel={
+                                                    activePreviewUrl
+                                                        ? 'noopener noreferrer'
+                                                        : undefined
+                                                }
+                                                title="Click image to open in new tab"
+                                                className="flex h-full w-full cursor-pointer items-center justify-center overflow-hidden rounded-xl"
+                                            >
+                                                <img
+                                                    key={activeSlideKey}
+                                                    src={activeImgSrc}
+                                                    alt={`${selectedProject.title} - Slide ${safeImageIndex + 1}`}
+                                                    className="max-h-full max-w-full rounded-xl object-contain shadow-md transition-opacity duration-300"
+                                                    onError={() => {
+                                                        if (!activeSlideKey)
+                                                            return;
+                                                        setFailedGallery(
+                                                            (prev) => ({
+                                                                ...prev,
+                                                                [activeSlideKey]: true,
+                                                            }),
+                                                        );
+                                                    }}
+                                                />
+                                            </a>
+                                        ) : (
+                                            <div className="flex flex-col items-center justify-center text-slate-400">
+                                                <i className="fas fa-file-image mb-1.5 text-xl text-dodger-500"></i>
+                                                <span className="text-xs font-semibold">
+                                                    Image unavailable
+                                                </span>
+                                            </div>
+                                        )}
+
+                                        {totalModalImages > 1 && (
+                                            <>
+                                                <button
+                                                    type="button"
+                                                    onClick={handlePrevImage}
+                                                    aria-label="Previous image"
+                                                    className="absolute top-1/2 left-2.5 z-10 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-slate-200/80 bg-white/90 text-slate-700 shadow-sm backdrop-blur-xs transition-all hover:border-dodger-500 hover:bg-dodger-500 hover:text-white sm:left-3.5 sm:h-9 sm:w-9 dark:border-white/15 dark:bg-slate-900/85 dark:text-slate-200 dark:hover:border-dodger-500 dark:hover:bg-dodger-500"
+                                                >
+                                                    <i className="fas fa-chevron-left text-xs"></i>
+                                                </button>
+
+                                                <button
+                                                    type="button"
+                                                    onClick={handleNextImage}
+                                                    aria-label="Next image"
+                                                    className="absolute top-1/2 right-2.5 z-10 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-slate-200/80 bg-white/90 text-slate-700 shadow-sm backdrop-blur-xs transition-all hover:border-dodger-500 hover:bg-dodger-500 hover:text-white sm:right-3.5 sm:h-9 sm:w-9 dark:border-white/15 dark:bg-slate-900/85 dark:text-slate-200 dark:hover:border-dodger-500 dark:hover:bg-dodger-500"
+                                                >
+                                                    <i className="fas fa-chevron-right text-xs"></i>
+                                                </button>
+                                            </>
+                                        )}
+                                    </div>
+
+                                    {totalModalImages > 1 && (
+                                        <div className="flex items-center justify-center gap-1.5 pt-0.5">
+                                            {modalImages.map((img, idx) => {
+                                                const isDotActive =
+                                                    idx === safeImageIndex;
+                                                return (
+                                                    <button
+                                                        key={
+                                                            img.id ??
+                                                            `dot-${idx}`
+                                                        }
+                                                        type="button"
+                                                        onClick={() =>
+                                                            setActiveImageIndex(
+                                                                idx,
+                                                            )
+                                                        }
+                                                        aria-label={`Go to image ${idx + 1}`}
+                                                        className={`h-2 cursor-pointer rounded-full transition-all ${
+                                                            isDotActive
+                                                                ? 'w-6 bg-gradient-to-r from-dodger-500 to-violet-600'
+                                                                : 'w-2 bg-slate-300 hover:bg-slate-400 dark:bg-slate-700 dark:hover:bg-slate-600'
+                                                        }`}
+                                                    />
+                                                );
+                                            })}
+                                        </div>
+                                    )}
                                 </div>
                             )}
+                        </div>
                     </div>
                 </div>
             )}
