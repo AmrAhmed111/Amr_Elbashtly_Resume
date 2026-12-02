@@ -14,7 +14,7 @@ class ProjectController extends Controller
 {
     public function index(Request $request): Response|RedirectResponse
     {
-        if (Project::count() === 0) {
+        if (Project::count() <= 6) {
             return redirect()->route('home');
         }
 

@@ -726,19 +726,19 @@ export default function AllProjects({
 
                             {totalModalImages > 0 && (
                                 <div className="mt-6 space-y-3 border-t border-slate-200 pt-5 sm:pt-6 dark:border-slate-800">
-                                    <div className="flex items-center justify-between gap-2">
-                                        <div className="flex items-center gap-2">
-                                            <h4 className="text-[11px] font-bold tracking-wider text-violet-600 uppercase sm:text-xs dark:text-violet-400">
+                                    <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            <h4 className="text-[11px] font-bold tracking-wider whitespace-nowrap text-violet-600 uppercase sm:text-xs dark:text-violet-400">
                                                 Project Gallery
                                             </h4>
                                             {totalModalImages > 1 && (
-                                                <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                                                <span className="shrink-0 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                                                     {safeImageIndex + 1} /{' '}
                                                     {totalModalImages}
                                                 </span>
                                             )}
                                             {currentSlide?.is_primary && (
-                                                <span className="rounded-md bg-dodger-500/15 px-2 py-0.5 text-[10px] font-bold text-dodger-600 dark:text-dodger-400">
+                                                <span className="shrink-0 rounded-md bg-dodger-500/15 px-2 py-0.5 text-[10px] font-bold text-dodger-600 dark:text-dodger-400">
                                                     Thumbnail
                                                 </span>
                                             )}
@@ -749,7 +749,7 @@ export default function AllProjects({
                                                 href={activePreviewUrl}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-slate-100 px-3 py-1.5 text-[11px] font-bold text-slate-700 transition-colors hover:bg-dodger-500 hover:text-white dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-dodger-500 dark:hover:text-white"
+                                                className="inline-flex w-fit shrink-0 cursor-pointer items-center gap-1.5 self-start rounded-xl bg-slate-100 px-3 py-1.5 text-[11px] font-bold whitespace-nowrap text-slate-700 transition-colors hover:bg-dodger-500 hover:text-white sm:self-auto dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-dodger-500 dark:hover:text-white"
                                             >
                                                 <i className="fas fa-external-link-alt text-[10px]"></i>
                                                 <span>Open in New Tab</span>
