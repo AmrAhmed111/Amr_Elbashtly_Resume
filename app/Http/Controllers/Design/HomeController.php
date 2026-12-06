@@ -12,6 +12,8 @@ class HomeController extends Controller
 {
     public function index(): Response
     {
+        $totalProjects = Project::count();
+
         $projects = Project::with(['category', 'images', 'primaryImage'])
             ->latest('id')
             ->take(6)
@@ -22,6 +24,7 @@ class HomeController extends Controller
         return Inertia::render('Design/Home', [
             'projects' => $projects,
             'categories' => $categories,
+            'hasMoreProjects' => $totalProjects > 6,
         ]);
     }
 }

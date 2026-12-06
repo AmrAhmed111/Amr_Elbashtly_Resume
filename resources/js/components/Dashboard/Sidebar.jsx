@@ -65,6 +65,12 @@ export default function Sidebar({
             active: isRouteActive(currentPath, '/manage_projects'),
         },
         {
+            name: 'Categories',
+            href: '/categories',
+            icon: 'fas fa-tags',
+            active: isRouteActive(currentPath, '/categories'),
+        },
+        {
             name: 'Messages',
             href: '/admin/messages',
             icon: 'fas fa-comments',

@@ -107,7 +107,29 @@ function resolveImageUrl(path) {
     return `/storage/${normalized}`;
 }
 
-export default function ProjectsSection({ projects }) {
+function resolveExternalUrl(url) {
+    if (!url || typeof url !== 'string') return null;
+
+    const trimmed = url.trim();
+    if (trimmed === '') return null;
+
+    if (/^javascript:/i.test(trimmed)) return null;
+
+    const withProtocol = /^https?:\/\//i.test(trimmed)
+        ? trimmed
+        : `https://${trimmed}`;
+
+    try {
+        const parsed = new URL(withProtocol);
+        return parsed.protocol === 'http:' || parsed.protocol === 'https:'
+            ? parsed.href
+            : null;
+    } catch {
+        return null;
+    }
+}
+
+export default function ProjectsSection({ projects, hasMoreProjects = false }) {
     const [selectedProject, setSelectedProject] = useState(null);
     const [skillsModalProject, setSkillsModalProject] = useState(null);
     const [activeImageIndex, setActiveImageIndex] = useState(0);
@@ -247,10 +269,8 @@ export default function ProjectsSection({ projects }) {
 
     const allProjects = Array.isArray(projects) ? projects : [];
     const hasProjects = allProjects.length > 0;
-    const hasMoreProjects = allProjects.length > MAX_FEATURED_PROJECTS;
-    const displayedProjects = hasMoreProjects
-        ? allProjects.slice(0, MAX_FEATURED_PROJECTS)
-        : allProjects;
+    const showMoreButton = Boolean(hasMoreProjects);
+    const displayedProjects = allProjects.slice(0, MAX_FEATURED_PROJECTS);
 
     const getCategoryColor = (categoryName) => {
         if (!categoryName) return 'bg-cyan-500/80 text-white';
@@ -327,7 +347,7 @@ export default function ProjectsSection({ projects }) {
                         <>
                             {/* Project Cards Grid */}
                             <div
-                                className={`grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 ${hasMoreProjects ? 'mb-12' : ''}`}
+                                className={`grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 ${showMoreButton ? 'mb-12' : ''}`}
                             >
                                 {displayedProjects.map((project) => {
                                     const primaryImg =
@@ -354,6 +374,16 @@ export default function ProjectsSection({ projects }) {
                                         : [];
                                     const nextSkillColor = sanitizeSkillColor(
                                         skillsList[MAX_VISIBLE_SKILLS]?.color,
+                                    );
+
+                                    const githubUrl = resolveExternalUrl(
+                                        project.github,
+                                    );
+                                    const codepenUrl = resolveExternalUrl(
+                                        project.codepen,
+                                    );
+                                    const liveDemoUrl = resolveExternalUrl(
+                                        project.live_demo,
                                     );
 
                                     return (
@@ -459,6 +489,7 @@ export default function ProjectsSection({ projects }) {
                                             <div className="p-6 pt-0">
                                                 <div className="flex items-center justify-between border-t border-slate-200 pt-4 dark:border-slate-800">
                                                     <button
+                                                        type="button"
                                                         onClick={() =>
                                                             openProjectModal(
                                                                 project,
@@ -472,11 +503,9 @@ export default function ProjectsSection({ projects }) {
 
                                                     {/* Action Links with Expanding Hover Effect */}
                                                     <div className="flex items-center gap-1.5">
-                                                        {project.github && (
+                                                        {githubUrl && (
                                                             <a
-                                                                href={
-                                                                    project.github
-                                                                }
+                                                                href={githubUrl}
                                                                 target="_blank"
                                                                 rel="noopener noreferrer"
                                                                 aria-label="Github Repo"
@@ -488,10 +517,10 @@ export default function ProjectsSection({ projects }) {
                                                                 </span>
                                                             </a>
                                                         )}
-                                                        {project.codepen && (
+                                                        {codepenUrl && (
                                                             <a
                                                                 href={
-                                                                    project.codepen
+                                                                    codepenUrl
                                                                 }
                                                                 target="_blank"
                                                                 rel="noopener noreferrer"
@@ -504,10 +533,10 @@ export default function ProjectsSection({ projects }) {
                                                                 </span>
                                                             </a>
                                                         )}
-                                                        {project.live_demo && (
+                                                        {liveDemoUrl && (
                                                             <a
                                                                 href={
-                                                                    project.live_demo
+                                                                    liveDemoUrl
                                                                 }
                                                                 target="_blank"
                                                                 rel="noopener noreferrer"
@@ -529,7 +558,7 @@ export default function ProjectsSection({ projects }) {
                             </div>
 
                             {/* More Projects Button - Only when more than 6 projects exist */}
-                            {hasMoreProjects && (
+                            {showMoreButton && (
                                 <div className="reveal text-center">
                                     <Link
                                         href="/projects"
@@ -567,6 +596,7 @@ export default function ProjectsSection({ projects }) {
                             </div>
 
                             <button
+                                type="button"
                                 onClick={closeSkillsModal}
                                 aria-label="Close skills modal"
                                 className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-slate-100 text-slate-700 shadow-xs transition-colors hover:bg-slate-200 sm:h-10 sm:w-10 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700"
@@ -612,6 +642,7 @@ export default function ProjectsSection({ projects }) {
                             </div>
 
                             <button
+                                type="button"
                                 onClick={closeProjectModal}
                                 aria-label="Close modal"
                                 className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full bg-slate-100 text-slate-700 shadow-xs transition-colors hover:bg-slate-200 sm:h-10 sm:w-10 dark:bg-slate-800 dark:text-white dark:hover:bg-slate-700"

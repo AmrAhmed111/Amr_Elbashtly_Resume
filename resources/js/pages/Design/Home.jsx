@@ -11,7 +11,7 @@ import ScrollToTop from '@/components/Design/ScrollToTop';
 import FlasherNotifications from '@/components/FlasherNotifications';
 import { useEffect } from 'react';
 
-export default function Home({ projects, categories }) {
+export default function Home({ projects, categories, hasMoreProjects }) {
     useEffect(() => {
         // --- 1. Dynamic Footer Year ---
         const yearEl = document.getElementById('year');
@@ -124,6 +124,7 @@ export default function Home({ projects, categories }) {
                                     bar.style.width =
                                         bar.getAttribute('data-width');
                                 });
+                            observer.unobserve(entry.target);
                         }
                     });
                 },
@@ -195,7 +196,11 @@ export default function Home({ projects, categories }) {
             </div>
 
             <ResumeSection />
-            <ProjectsSection projects={projects} categories={categories} />
+            <ProjectsSection
+                projects={projects}
+                categories={categories}
+                hasMoreProjects={hasMoreProjects}
+            />
 
             <ContactSection />
 

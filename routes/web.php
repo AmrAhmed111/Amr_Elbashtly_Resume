@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Dashboard\Auth\AuthenticatedSessionController;
+use App\Http\Controllers\Dashboard\CategoryController;
 use App\Http\Controllers\Dashboard\ManageProjectController;
 use App\Http\Controllers\Design\ContactController;
 use App\Http\Controllers\Design\HomeController;
@@ -414,6 +415,7 @@ Route::middleware(['auth'])->group(function () {
         return Inertia::render('Dashboard/admin');
     })->name('admin.dashboard');
 
+    // Manage Project
     Route::get('/manage_projects', [ManageProjectController::class, 'index'])
         ->name('manage_projects.index');
     Route::post('/manage_projects', [ManageProjectController::class, 'store'])->name('manage_projects.store');
@@ -423,4 +425,19 @@ Route::middleware(['auth'])->group(function () {
         ->name('manage_projects.bulk_destroy');
     Route::delete('/manage_projects/{project}', [ManageProjectController::class, 'destroy'])
         ->name('manage_projects.destroy');
+
+    // Manage Categories
+    Route::get('/categories', [CategoryController::class, 'index'])
+        ->name('categories.index');
+    Route::post('/categories', [CategoryController::class, 'store'])
+        ->name('categories.store');
+    Route::put('/categories/{category}', [CategoryController::class, 'update'])
+        ->name('categories.update');
+    Route::get('/categories/{category}/projects', [CategoryController::class, 'projects'])
+        ->whereNumber('category')
+        ->name('categories.projects');
+    Route::delete('/categories/bulk-delete', [CategoryController::class, 'bulkDestroy'])
+        ->name('categories.bulk_destroy');
+    Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])
+        ->name('categories.destroy');
 });
