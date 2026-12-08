@@ -72,16 +72,19 @@ export default function Sidebar({
         },
         {
             name: 'Messages',
-            href: '/admin/messages',
+            href: '/messages',
             icon: 'fas fa-comments',
-            badge: 5,
-            active: isRouteActive(currentPath, '/admin/messages'),
+            badge:
+                Number(props.unreadMessagesCount) > 0
+                    ? Number(props.unreadMessagesCount)
+                    : null,
+            active: isRouteActive(currentPath, '/messages'),
         },
         {
             name: 'Settings',
-            href: '/admin/settings',
+            href: '/settings',
             icon: 'fas fa-cog',
-            active: isRouteActive(currentPath, '/admin/settings'),
+            active: isRouteActive(currentPath, '/settings'),
         },
     ];
 
@@ -147,17 +150,19 @@ export default function Sidebar({
                                     {item.name}
                                 </span>
                             )}
-                            {!isCollapsed && item.badge && (
-                                <span
-                                    className={`sidebar-text ml-auto rounded-full px-2 py-0.5 text-[10px] ${
-                                        item.active
-                                            ? 'bg-white/20 text-white'
-                                            : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
-                                    }`}
-                                >
-                                    {item.badge}
-                                </span>
-                            )}
+                            {!isCollapsed &&
+                                item.badge !== null &&
+                                item.badge !== undefined && (
+                                    <span
+                                        className={`sidebar-text ml-auto rounded-full px-2 py-0.5 text-[10px] ${
+                                            item.active
+                                                ? 'bg-white/20 text-white'
+                                                : 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                                        }`}
+                                    >
+                                        {item.badge}
+                                    </span>
+                                )}
                             {isCollapsed && (
                                 <div className="pointer-events-none absolute left-full z-50 ml-3 hidden rounded-lg bg-slate-900 px-2.5 py-1 text-xs font-semibold whitespace-nowrap text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 lg:block dark:bg-slate-800">
                                     {item.name}

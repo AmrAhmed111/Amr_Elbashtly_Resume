@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Contact;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -46,6 +47,17 @@ class HandleInertiaRequests extends Middleware
                     'email' => $request->user()->email,
                 ] : null,
             ],
+            'unreadMessagesCount' => fn () => $request->user()
+                ? Contact::query()->whereNull('read_at')->count()
+                : 0,
+            'recentMessages' => fn () => $request->user()
+                ? Contact::query()
+                    ->select(['id', 'name', 'email', 'message', 'read_at', 'created_at'])
+                    ->whereNull('read_at')
+                    ->latest('id')
+                    ->take(5)
+                    ->get()
+                : [],
         ];
     }
 }

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Dashboard\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Dashboard\CategoryController;
+use App\Http\Controllers\Dashboard\ContactController as DashboardContactController;
 use App\Http\Controllers\Dashboard\ManageProjectController;
 use App\Http\Controllers\Design\ContactController;
 use App\Http\Controllers\Design\HomeController;
@@ -14,7 +15,11 @@ use Inertia\Inertia;
 // Design / Portfolio
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/projects', [DesignProjectController::class, 'index'])->name('projects.index');
-Route::post('/contact', [ContactController::class, 'store'])->name('contact.store');
+
+// Public contact submission with rate limiting against spam
+Route::post('/contact', [ContactController::class, 'store'])
+    ->middleware('throttle:6,1')
+    ->name('contact.store');
 
 Route::get('/projects/{project}/gallery/{image}', function (Project $project, ProjectImage $image) {
     abort_unless($image->project_id === $project->id, 404);
@@ -440,4 +445,18 @@ Route::middleware(['auth'])->group(function () {
         ->name('categories.bulk_destroy');
     Route::delete('/categories/{category}', [CategoryController::class, 'destroy'])
         ->name('categories.destroy');
+
+    // Manage Messages
+    Route::get('/messages', [DashboardContactController::class, 'index'])
+        ->name('messages.index');
+    Route::patch('/messages/{message}/read', [DashboardContactController::class, 'markAsRead'])
+        ->whereNumber('message')
+        ->name('messages.read');
+    Route::patch('/messages/bulk-read', [DashboardContactController::class, 'bulkMarkAsRead'])
+        ->name('messages.bulk-read');
+    Route::delete('/messages/bulk-delete', [DashboardContactController::class, 'bulkDestroy'])
+        ->name('messages.bulk-delete');
+    Route::delete('/messages/{message}', [DashboardContactController::class, 'destroy'])
+        ->whereNumber('message')
+        ->name('messages.destroy');
 });
