@@ -6,10 +6,14 @@ import RecentMessagesTable from '../../components/Dashboard/RecentMessagesTable'
 
 export default function Admin({ stats, recentMessages }) {
     return (
-        <AdminLayout>
+        <div className="space-y-6">
             <Head title="Admin Dashboard" />
             <StatsGrid stats={stats} />
             <RecentMessagesTable messages={recentMessages} />
-        </AdminLayout>
+        </div>
     );
 }
+
+Admin.layout = (page) => (
+    <AdminLayout title="Admin Dashboard">{page}</AdminLayout>
+);

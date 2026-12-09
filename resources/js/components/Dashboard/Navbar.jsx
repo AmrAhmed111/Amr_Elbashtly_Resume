@@ -25,9 +25,9 @@ export default function Navbar({
     const [markingId, setMarkingId] = useState(null);
     const dropdownRef = useRef(null);
 
-    const unreadList = [...recentMessages].sort(
-        (a, b) => Number(b.id) - Number(a.id),
-    );
+    const unreadList = [...recentMessages]
+        .filter((msg) => !msg?.read_at)
+        .sort((a, b) => Number(b.id) - Number(a.id));
 
     useEffect(() => {
         if (!isOpen) return;
@@ -80,7 +80,6 @@ export default function Navbar({
                 {},
                 {
                     preserveScroll: true,
-                    onSuccess: () => router.visit('/messages'),
                 },
             );
             return;

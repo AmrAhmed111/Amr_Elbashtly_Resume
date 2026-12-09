@@ -3,6 +3,7 @@
 use App\Http\Controllers\Dashboard\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Dashboard\CategoryController;
 use App\Http\Controllers\Dashboard\ContactController as DashboardContactController;
+use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Dashboard\ManageProjectController;
 use App\Http\Controllers\Design\ContactController;
 use App\Http\Controllers\Design\HomeController;
@@ -416,9 +417,10 @@ Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])
 
 // Dashboard
 Route::middleware(['auth'])->group(function () {
-    Route::get('/admin', function () {
-        return Inertia::render('Dashboard/admin');
-    })->name('admin.dashboard');
+    // Route::get('/admin', function () {
+    //     return Inertia::render('Dashboard/admin');
+    // })->name('admin.dashboard');
+    Route::get('/admin', [DashboardController::class, 'index'])->name('admin.dashboard');
 
     // Manage Project
     Route::get('/manage_projects', [ManageProjectController::class, 'index'])
