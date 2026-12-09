@@ -6,16 +6,26 @@ import Footer from '../components/Dashboard/Footer';
 import FlasherNotifications from '../components/FlasherNotifications';
 
 export default function AdminLayout({ children }) {
-    const [isCollapsed, setIsCollapsed] = useState(false);
+    const [isCollapsed, setIsCollapsed] = useState(() => {
+        if (typeof window === 'undefined') return false;
+        return localStorage.getItem('sidebar_collapsed') === 'true';
+    });
     const [isMobileOpen, setIsMobileOpen] = useState(false);
-    const [darkMode, setDarkMode] = useState(false);
+    const [darkMode, setDarkMode] = useState(() => {
+        if (typeof window === 'undefined') return false;
+        return localStorage.getItem('theme') === 'dark';
+    });
     const [hasMounted, setHasMounted] = useState(false);
 
     useEffect(() => {
-        const savedTheme = localStorage.getItem('theme') === 'dark';
-        setDarkMode(savedTheme);
         setHasMounted(true);
     }, []);
+
+    useEffect(() => {
+        if (!hasMounted) return;
+
+        localStorage.setItem('sidebar_collapsed', String(isCollapsed));
+    }, [isCollapsed, hasMounted]);
 
     useEffect(() => {
         if (!hasMounted) return;
