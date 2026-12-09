@@ -15,7 +15,9 @@ class DashboardController extends Controller
     {
         $projectsCount = Project::query()->count();
         $categoriesCount = Category::query()->count();
-        $unreadMessagesCount = Contact::query()->whereNull('read_at')->count();
+        $recentWeekMessagesCount = Contact::query()
+            ->where('created_at', '>=', now()->subDays(7))
+            ->count();
         $totalMessagesCount = Contact::query()->count();
 
         $recentMessages = Contact::query()
@@ -48,17 +50,19 @@ class DashboardController extends Controller
                 'highlight' => false,
             ],
             [
-                'id' => 'unread_messages',
-                'title' => 'Unread Messages',
-                'value' => number_format($unreadMessagesCount),
-                'subtitle' => $unreadMessagesCount > 0 ? 'Needs your attention' : 'All caught up',
-                'subtitleColor' => $unreadMessagesCount > 0
+                'id' => 'last_7_days_messages',
+                'title' => 'Last 7 Days',
+                'value' => number_format($recentWeekMessagesCount),
+                'subtitle' => $recentWeekMessagesCount > 0
+                    ? 'New inquiries this week'
+                    : 'No inquiries this week',
+                'subtitleColor' => $recentWeekMessagesCount > 0
                     ? 'text-amber-600 dark:text-amber-400'
-                    : 'text-emerald-600 dark:text-emerald-400',
-                'icon' => 'fas fa-envelope',
+                    : 'text-slate-500 dark:text-slate-400',
+                'icon' => 'fas fa-calendar-week',
                 'iconBox' => 'text-amber-500 bg-amber-500/10',
-                'href' => '/messages?status=unread',
-                'highlight' => $unreadMessagesCount > 0,
+                'href' => '/messages',
+                'highlight' => false,
             ],
             [
                 'id' => 'total_messages',
