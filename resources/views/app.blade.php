@@ -15,6 +15,9 @@
 
     <link rel="icon" type="image/png" href="{{ asset('portfolio.ico') }}">
 
+    {{-- Preload Hero LCP Image --}}
+    <link rel="preload" as="image" href="{{ asset('images/hero-bg.jpg') }}" fetchpriority="high">
+
     {{-- Preconnect --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -36,7 +39,9 @@
 
     {{-- Vite & Inertia Assets --}}
     @routes
-    @viteReactRefresh
+    @if (app()->environment('local'))
+        @viteReactRefresh
+    @endif
     @vite(['resources/css/app.css', 'resources/js/app.jsx', "resources/js/pages/{$page['component']}.jsx"])
     @inertiaHead
 </head>
