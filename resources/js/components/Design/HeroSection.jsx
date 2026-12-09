@@ -98,7 +98,7 @@ export default function Hero() {
                 </div>
 
                 {/* Profile Photo Box */}
-                <div className="reveal-right relative flex justify-center lg:col-span-5">
+                <div className="relative flex justify-center lg:col-span-5">
                     <div className="relative h-64 w-64 sm:h-80 sm:w-80 md:h-96 md:w-96">
                         <div className="absolute inset-0 animate-pulse-glow rounded-full bg-gradient-to-tr from-[#1E90FF] to-violet-500 opacity-40 blur-3xl"></div>
                         <div className="absolute -inset-2 animate-spin-slow rounded-full border border-dodger-500/30"></div>
@@ -108,6 +108,11 @@ export default function Hero() {
                                 <img
                                     src="/images/hero-bg.jpg"
                                     alt="Developer Portrait"
+                                    width="384"
+                                    height="384"
+                                    fetchPriority="high"
+                                    loading="eager"
+                                    decoding="sync"
                                     className="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-105"
                                 />
                                 <div className="absolute inset-0 bg-gradient-to-t from-darkbg/90 via-transparent to-transparent opacity-60"></div>
