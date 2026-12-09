@@ -70,9 +70,9 @@ A production-minded full-stack portfolio and project management web application 
 ├── resources/               # Frontend application code, UI views, and styling
 ├── routes/                  # Application route definitions
 └── tests/                   # Automated feature and unit tests
+```
 
 [![Architecture diagram of amrahmed111/amr_elbashtly_resume](https://gitdiagram.com/amrahmed111/amr_elbashtly_resume/diagram.png)](https://gitdiagram.com/amrahmed111/amr_elbashtly_resume?utm_source=readme&utm_medium=picture)
-```
 
 ---
 
