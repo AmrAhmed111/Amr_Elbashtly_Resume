@@ -5,6 +5,7 @@ use App\Http\Controllers\Dashboard\CategoryController;
 use App\Http\Controllers\Dashboard\ContactController as DashboardContactController;
 use App\Http\Controllers\Dashboard\DashboardController;
 use App\Http\Controllers\Dashboard\ManageProjectController;
+use App\Http\Controllers\Dashboard\SettingsController;
 use App\Http\Controllers\Design\ContactController;
 use App\Http\Controllers\Design\HomeController;
 use App\Http\Controllers\Design\ProjectController as DesignProjectController;
@@ -461,4 +462,14 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('/messages/{message}', [DashboardContactController::class, 'destroy'])
         ->whereNumber('message')
         ->name('messages.destroy');
+});
+
+// Settings
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
+
+    Route::middleware('throttle:20,1')->group(function () {
+        Route::patch('/settings/profile', [SettingsController::class, 'updateProfile'])->name('settings.profile.update');
+        Route::put('/settings/password', [SettingsController::class, 'updatePassword'])->name('settings.password.update');
+    });
 });
