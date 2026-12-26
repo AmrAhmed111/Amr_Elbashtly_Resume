@@ -13,7 +13,8 @@
         }
     </script>
 
-    <link rel="icon" type="image/png" href="{{ asset('portfolio.ico') }}">
+    <link rel="icon" type="image/x-icon" href="{{ asset('portfolio.ico') }}" sizes="any">
+    <link rel="shortcut icon" href="{{ asset('portfolio.ico') }}">
 
     {{-- Preconnect --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">

@@ -11,7 +11,7 @@ export default function Hero() {
                 <div className="reveal space-y-6 text-center lg:col-span-7 lg:text-left">
                     <div className="glass-card inline-flex items-center gap-2 rounded-full border border-dodger-500/30 px-3.5 py-1.5 text-xs font-bold text-dodger-600 dark:text-dodger-400">
                         <span className="h-2 w-2 animate-ping rounded-full bg-dodger-500"></span>
-                        <span>Mid-Level Full-Stack Developer</span>
+                        <span>End-to-End Web Developer</span>
                     </div>
 
                     <h1 className="text-3xl leading-tight font-black tracking-tight sm:text-5xl sm:leading-none lg:text-6xl">
